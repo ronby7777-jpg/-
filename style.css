@@ -5,3 +5,7 @@ canvas{display:block}
 .cards{align-items:stretch}.cards button{width:clamp(150px,24vw,290px);min-height:210px;padding:14px 18px;text-align:left}.card-effect{display:block;font-size:14px;line-height:1.65;margin-top:10px}.cards b{font-size:clamp(16px,2vw,22px)}
 @media(max-height:540px){#panel{gap:6px;padding:12px}#panel h1{font-size:34px}#panel p{margin:6px}.cards button{min-height:150px;padding:8px 12px}.card-effect{font-size:12px}.cards{gap:8px}button{padding:8px 20px}}
 @media(max-width:600px){.cards{max-width:100%;gap:6px}.cards button{width:29vw;min-width:0;padding:8px}.card-effect{font-size:11px}.cards b{font-size:15px}#panel>p{font-size:13px}#panel>small{font-size:11px}}
+
+.upgrade-icon{width:40px;height:40px;display:block;margin:0 0 6px}.cards button{position:relative}@media(max-height:540px){.upgrade-icon{width:24px;height:24px;margin:0;float:right}}
+
+.buff-list{max-width:85%;max-height:36%;overflow:auto;font-size:14px}.buff-list p{margin:5px 0;text-align:left}.buff-list summary{cursor:pointer;color:#ffd984}

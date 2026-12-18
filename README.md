@@ -1,36 +1,50 @@
 # 島嶼迴圈：台灣環島 Roguelike
 
-純前端像素動作遊戲，包含十個地區、故事與無盡模式。目前為 **0.6 開發版**，尚未通過原規格的全部實玩驗收。差異與剩餘工作見 [PROGRESS.md](PROGRESS.md)。
-
-本版修正新竹撞台反制時機、閃現／冷泡茶與換場狀態，限制音源累積。已在真正的無視窗 Chrome 完成一個固定種子的正常受傷故事流程，以及無敵診斷的三輪無盡流程。
+**1.0 第一版**。純 HTML、CSS、JavaScript 與 Canvas 的像素動作遊戲：十地區、九 Boss、故事與無盡模式，八武器、十四增益及十技能。原創像素素材與合成音樂均由專案程式產生，不依賴後端或外部套件。
 
 ## 開始遊玩
 
-直接以瀏覽器開啟 index.html，不需要安裝套件。也可在有 Node.js 的環境執行 `node serve.cjs`，再開啟 http://127.0.0.1:8765 。
+直接用桌面瀏覽器開啟 index.html。或安裝 Node.js 後執行 `node serve.cjs`，開啟 http://127.0.0.1:8765 。GitHub Pages 版本也使用相對路徑。
 
-WASD 移動；空白鍵攻擊／確定；左 Shift 技能；E 閃現；ESC 暫停。選單支援滑鼠，設定內可修改按鍵及音量。過場可按「略過演出」。音樂是原創合成旋律；彩蛋是瀏覽器合成語音，不是迷因原音。
+- WASD 移動／選擇；空白鍵攻擊／確定；左 Shift 技能；E 閃現；ESC 暫停／返回。
+- 過場可略過；每波完成選一張強化卡，台南選兩次。故事於金門結束，無盡保留進度回基隆。
+- 設定可改鍵、分別調整整體／BGM／音效並保存；選單亦支援滑鼠。失焦自動暫停。
+- 暫停時可展開已取得增益說明。台南攻擊鍵暫時改為喝水，新竹須以閃現跨平台。
+- 手槍每次按下射一發，沒有射擊冷卻或連點頻率上限。
 
-## 測試與開發
+音樂與音效是原創合成音訊。警察、火雞及「你在哭嗎」使用 zh-TW 合成語音／字幕，**不是迷因原音**；替換方法見 [音訊說明](assets/audio/README.md)。
 
-`node tests/run.cjs` 執行 75 項機制測試，不需要安裝套件；有 npm 的環境也可用 npm test。這部分使用 Node 模擬 DOM／Canvas／音訊 API。
+## 驗證與開發
 
-`node tests/browser.cjs` 執行 8 組 Chromium 整合測試，包含真正鍵盤操作通過基隆第一波。加上 `--campaign` 執行共 11 組，另驗證正常受傷故事通關，以及無敵診斷故事與三輪無盡；完整流程使用固定種子與每步 50 ms 的自動控制器，會選取當次提供的增益／技能，不代表無強化或人工難度驗收。`node tests/campaign.cjs` 可只執行 Node 模擬環境的無敵流程診斷。
+| 指令 | 用途 |
+| --- | --- |
+| `node tests/run.cjs` | 85 項機制、介面及呈現回歸 |
+| `node tests/browser.cjs` | 10 組實際 Chromium 檢查 |
+| `node tests/browser.cjs --campaign` | 14 組，含正常故事及正常三輪無盡 |
+| `node tests/campaign-matrix.cjs` | 五種種子正常故事及正常三輪無盡 |
+| `node tests/encounters.cjs` | 九 Boss 各用三心、雨傘、無增益／技能獨立開戰 |
+| `node tests/campaign.cjs` | 無敵診斷故事與三輪無盡 |
 
-瀏覽器測試需要 Chrome／Edge／Chromium 與 Node.js 24；若未自動找到瀏覽器，設定 `CHROME_BIN` 為執行檔路徑。使用獨立無視窗、靜音程序，不操作桌面滑鼠。截圖與報告產生於 `.test-artifacts/`（不提交至 Git），證據見 [browser-v06.json](tests/evidence/browser-v06.json)，方法與限制見 [TEST-RESULTS.md](TEST-RESULTS.md)。
+瀏覽器測試需 Node.js 24 與 Chrome／Edge／Chromium。可用 `CHROME_BIN` 指定執行檔；使用獨立、靜音、無視窗設定檔，不操作桌面滑鼠。結果與截圖寫入 .test-artifacts/，不提交臨時檔案；已確認證據保留於 tests/evidence/。
 
-網址加上 `?debug=1` 顯示地區、波次、Boss、裝備、補血、無敵等工具；正常模式不顯示。
+全流程控制器採固定 50 ms 步長，實際移動、攻擊與選卡，沒有改血量或直接呼叫通關。這些是自動測試，**不等於人工難度與聽感驗收**。方法、限制及結果見 [TEST-RESULTS.md](TEST-RESULTS.md)，逐項交付對照見 [ACCEPTANCE.md](ACCEPTANCE.md)。
 
-- config.js：內容資料與按鍵。
-- combat.js：共用受擊目標、彈道、爆炸、強化套用。
-- game.js：核心狀態、UI、輸入與一般繪圖。
-- regions.js／journey.js：地區專屬機制。
-- world.js：地形碰撞、坡道、繞路、路程與捲動相機。
-- audio.js／music.js：音效與合成 BGM。
-- feedback.js：強化說明、食物、語音字幕、大砲演出；替換原音的方法見 [assets/audio/README.md](assets/audio/README.md)。
-- scenery.js／presentation.js：地標、角色與過場／結局演出。
+網址加 `?debug=1` 開啟地區／波次／Boss、裝備、補血、無敵、加速、重建與碰撞框工具；正常網址不顯示。可先開啟碰撞框，再選 Boss、略過演出並出發。
+
+## 原始碼結構
+
+- config.js：地區、裝備、效果說明、波次與主要調整參數。
+- game.js／main.js：遊戲狀態、波次、更新與啟動。
+- player.js／combat.js：玩家傷害、武器、技能、彈道與目標判定。
+- input.js／ui.js／debug.js：鍵盤、設定、選卡及開發者工具。
+- regions.js／journey.js／world.js：地區 AI、Boss、警示、地形與路程。
+- renderer.js／scenery.js／presentation.js／icons.js：Canvas、地標、四向人物、過場與像素圖示。
+- audio.js／music.js／feedback.js：音量、音效、音樂、字幕與戰鬥回饋。
 
 ## GitHub Pages
 
-儲存庫為 https://github.com/ronby7777-jpg/- 。在 GitHub Settings → Pages 選主分支根目錄即可發布，入口 index.html，資源採相對路徑。此開發流程尚未替你啟用 Pages。
+儲存庫：[ronby7777-jpg/-](https://github.com/ronby7777-jpg/-)。到 Settings → Pages，選 Deploy from a branch，分支 main、資料夾 / (root)，儲存後等 GitHub 完成部署。入口為 index.html。專案沒有替你啟用 Pages，也不需要提交 .test-artifacts/ 或本機設定檔。
+
+目前交付採簡潔一致的原創像素美術。沒有外部素材授權或下載需求；語音包則由玩家瀏覽器提供。
 
 原儲存庫標題：`-8888999999999999999999999999999999999999999999999`

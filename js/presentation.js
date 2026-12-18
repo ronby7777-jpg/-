@@ -24,7 +24,7 @@ function presentationHuman(x,y,color,direction='down',stride=0,scale=1,hat='#263
 function presentationWeapon(x,y,type,direction,phase=0,scale=1) {
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
   const angle={right:0,down:Math.PI/2,left:Math.PI,up:-Math.PI/2}[direction];
-  ctx.rotate(angle+(phase?Math.sin(phase*Math.PI)*.8:0));
+  ctx.rotate(angle+(type===6?phase*Math.PI*2:phase?Math.sin(phase*Math.PI)*.8:0));
   if(type===0){rect(8,-2,26,3,'#d2b27a');rect(28,-13,5,26,'#e2b56d');rect(23,-10,5,20,'#e6c482')}
   else if(type===3){rect(8,-2,12,4,'#886b4e');rect(18,-4,20,8,'#d1ae76')}
   else if(type===4){rect(8,-2,8,4,'#79604f');rect(16,-4,23,8,'#d4e2dc');rect(20,-7,16,3,'#ebf0d7')}
@@ -66,7 +66,7 @@ function drawPresentationActor(e,kind=e.kind||'player',atTime=presentation.time)
   if(kind==='iron'){rect(x-11,y-21,22,12,'#bac7ba');rect(x-7,y-18,14,3,'#466069');rect(x-18,y-7,8,24,'#829c9a');rect(x+10,y-7,8,24,'#829c9a')}
 }
 function presentationBoss(index,e,t=presentation.time,assembly=1) {
-  const x=e.x,y=e.y,hit=e.glow>0,ink=hit?'#fff0c5':null;
+  const x=e.x,y=e.y-(index===0&&e.action?.kind==='stomp'?Math.sin(clamp(1-e.action.t/2,0,1)*Math.PI)*90:0),hit=e.glow>0,ink=hit?'#fff0c5':null;
   if(index===0){const off=(1-assembly)*160;rect(x-45-off,y-65,90,58,ink||'#b97f5b');rect(x-25,y-108-off,50,40,ink||'#7d9c91');rect(x-19,y-96-off,12,7,'#e7d498');rect(x+8,y-96-off,12,7,'#e7d498');rect(x-78-off,y-45,30,60,ink||'#64958f');rect(x+48+off,y-45,30,60,ink||'#64958f');rect(x-40,y-5,30,53,ink||'#4e6b76');rect(x+10,y-5,30,53,ink||'#4e6b76');for(let i=0;i<6;i++)rect(x-38+i*13-off,y-58,3,43,'#d1ab78');return}
   if(index===1){rect(x-75,y-35,25,62,'#659d94');rect(x+50,y-35,25,62,'#659d94');for(let i=0;i<7;i++){const w=102-i*10;rect(x-w/2,y-i*25-25,w,22,ink||'#6da79c');rect(x-w/2-5,y-i*25-7,w+10,5,'#bdd0b4')}rect(x-3,y-215,6,32,'#c6d8bc');rect(x-25,y+5,20,23,'#4d7778');rect(x+5,y+5,20,23,'#4d7778');return}
   if(index===2){circle(x,y,55,ink||'#bc946e');circle(x-9,y-10,44,'#dcb98a');rect(x-22,y-14,10,8,'#6d594b');rect(x+12,y-14,10,8,'#6d594b');rect(x-12,y+12,24,5,e.blow>0?'#77533e':'#ac7c59');if(e.blow>0){for(let i=0;i<3;i++)rect(x-60-i*17,y+7+Math.sin(t*10+i)*5,12,3,'#d7e2cb')}return}
@@ -109,13 +109,14 @@ function presentationPanel(ending=false) {
 }
 function presentationRestorePanel(){panel.style.background='';panel.style.justifyContent='';panel.style.alignItems='';panel.style.padding=''}
 function presentationSkip(){const s=presentation.scene;if(!s)return;s.age=s.duration;s.active=false;
+  if(s.kind==='descent'){const resume=s.resume;presentation.scene=null;presentationRestorePanel();state='play';resume();return;}
   if(s.kind==='ending'){ui('');presentationPanel(true);button('返回選單',()=>{presentation.scene=null;presentationRestorePanel();menu()})}
   else if(state==='transition'){presentationRestorePanel();ui(`<small>第 ${region+1} 站 / 10</small><h1>${D.regions[region][0]}</h1><p>${boss?D.regions[region][1]:'第 '+(wave+1)+' 波'}</p>`);button('出發',()=>{presentation.scene=null;state='play';ui('')})}
 }
-enter=function(){presentationRestorePanel();presentationPreviousEnter();presentation.scene=presentationScene(region,!!boss,wave);presentation.location=region;ui('');presentationPanel();button('略過演出',presentationSkip)};
-complete=function(){const ending=state==='play'&&region===9&&!!boss&&mode==='story';presentationPreviousComplete();if(ending&&state==='win'){presentation.scene={kind:'ending',region:9,age:0,duration:7,active:true};ui('');presentationPanel(true);button('略過演出',presentationSkip)}};
+enter=function(){presentation.motes=[];presentationRestorePanel();presentationPreviousEnter();presentation.scene=presentationScene(region,!!boss,wave);presentation.location=region;ui('');presentationPanel();button('略過演出',presentationSkip)};
+complete=function(){if(state==='play'&&region===5&&boss){state='transition';keys={};presentation.scene={kind:'descent',region:5,age:0,duration:5,active:true,resume:()=>presentationPreviousComplete()};ui('');presentationPanel();button('略過演出',presentationSkip);SOUND.cue('victory');return;}const ending=state==='play'&&region===9&&!!boss&&mode==='story';presentationPreviousComplete();if(ending&&state==='win'){presentation.scene={kind:'ending',region:9,age:0,duration:7,active:true};ui('');presentationPanel(true);button('略過演出',presentationSkip)}};
 function presentationStep(dt){dt=clamp(dt,0,.05);if(document.hidden)return;presentation.time+=dt;if(state==='play'){for(const p of presentation.motes)p.age+=dt;presentation.motes=presentation.motes.filter(p=>p.age<p.life)}
- const s=presentation.scene;if(!s?.active)return;if((s.kind==='entrance'&&state!=='transition')||(s.kind==='ending'&&state!=='win')){s.active=false;return}s.age=Math.min(s.duration,s.age+dt);if(s.age>=s.duration)presentationSkip();
+ const s=presentation.scene;if(!s?.active)return;if(((s.kind==='entrance'||s.kind==='descent')&&state!=='transition')||(s.kind==='ending'&&state!=='win')){s.active=false;return}s.age=Math.min(s.duration,s.age+dt);if(s.age>=s.duration)presentationSkip();
 }
 function presentationBoat(x,y,t){rect(x-90,y,180,15,'#d4bc8b');rect(x-70,y+15,140,18,'#496d78');rect(x-30,y-40,80,40,'#d9d7bb');rect(x-20,y-29,16,14,'#53818a');rect(x+7,y-29,16,14,'#53818a');rect(x+34,y-29,10,14,'#53818a');rect(x-5,y-65,5,25,'#c3ac7a');for(let i=0;i<4;i++)rect(x-120-i*25,y+34+Math.sin(t*6+i)*3,18,3,'#b9d4c2')}
 function presentationEntrance(s){const u=clamp(s.age/s.duration,0,1),ease=u*u*(3-2*u),r=s.region;
@@ -162,11 +163,14 @@ render=function(time){const dt=presentation.lastTime===null?0:Math.max(0,time-pr
  presentationPreviousRender(time);
  const scene=presentation.scene;
  if(scene?.kind==='ending'&&state==='win'){presentationEnding(scene);return}
- if(scene?.active&&state==='transition'){presentationEntrance(scene);drawFeedbackCaption();return}
+ if(scene?.active&&state==='transition'){if(scene.kind==='descent')presentationDescent(scene);else presentationEntrance(scene);drawFeedbackCaption();return}
  if(!player||['settings','bind'].includes(state))return;
  // journey.js adds legacy colour accents; redraw actors to keep one coherent sprite.
  for(const e of enemies)drawPresentationActor(e);
  if(boss&&[1,2].includes(region))presentationBoss(region,boss);
  for(const p of presentation.motes){const k=p.age/p.life;for(let i=0;i<4;i++){const a=i*Math.PI/2+.3;rect(p.x+Math.cos(a)*(8+k*26),p.y+Math.sin(a)*(8+k*26),p.death?5:3,p.death?5:3,p.money?'#efcf6c':p.death?'#d8c28a':'#f1e8be')}}
+ drawReleaseFeedback(time);
  if(boss?.defenseTime>0)text(boss.defenseMessage,boss.x-30,boss.y-85,18,'#efda9f');
 };
+
+function presentationDescent(s){const u=clamp(s.age/s.duration,0,1);rect(0,0,1280,720,'#658d94');circle(940,190-u*80,62,'#f4d592');for(let i=0;i<6;i++){ctx.fillStyle=i%2?'#345e61':'#477777';ctx.beginPath();ctx.moveTo(i*250-150,560);ctx.lineTo(i*250+70,250+i%2*60);ctx.lineTo(i*250+330,560);ctx.fill();}for(let i=0;i<6;i++)rect(i*240+(s.age*14)%120,340+i%2*70,270,35,'#d9e5d9bb');const x=920-u*650,y=410+u*150;rect(x-150,y+25,340,8,'#c6b48e');for(let i=0;i<3;i++){rect(x-i*85,y-14,75,38,'#af6a53');for(let j=0;j<3;j++)rect(x-i*85+7+j*22,y-9,14,13,'#e4d5ab');circle(x-i*85+12,y+25,7,'#253f46');circle(x-i*85+61,y+25,7,'#253f46');}text('日出之後，帶著山上的光下山。',320,120,30,'#fff0c9');text('下一站：台南安平',485,620,24,'#fff0c9');}

@@ -2,7 +2,7 @@
 
 // Physical terrain and finite routes share one coordinate system. The camera
 // translates entities, warnings and their hit shapes together, never the player alone.
-const WORLD = Object.freeze({routeLengths:{1:2600,5:1400,6:2400},startX:80,cameraX:640,finishX:1170});
+const WORLD = Object.freeze(DATA.routes);
 const world = {solids:[],route:null,foodTime:10,navigation:new Map()};
 function blockedAt(x,y,r=12,height=-1){
  return world.solids.some(s=>height<(s.height??Infinity)&&Math.hypot(x-clamp(x,s.x,s.x+s.w),y-clamp(y,s.y,s.y+s.h))<r);
@@ -42,7 +42,7 @@ function routeAdvance(){
  progress=24*route.distance/route.length;
 }
 const worldEnter=enter;
-enter=function(){world.solids=[];world.route=null;world.foodTime=10;world.navigation.clear();worldEnter();Object.assign(player,{slip:0,wet:0,still:0});if(region!==6)player.water=0;
+enter=function(){world.solids=[];world.route=null;world.foodTime=D.rules.foodInterval;world.navigation.clear();worldEnter();Object.assign(player,{slip:0,wet:0,still:0});if(region!==6)player.water=0;
  if(region===3&&!boss)world.solids=[{x:794,y:180,w:24,h:120,height:1},{x:794,y:400,w:446,h:22,height:1}];
  if(!boss&&WORLD.routeLengths[region]){
   const length=WORLD.routeLengths[region];world.route={length,distance:0,offset:0,maxOffset:length-(WORLD.finishX-WORLD.startX)};

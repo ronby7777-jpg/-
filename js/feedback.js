@@ -1,5 +1,5 @@
 'use strict';
-const feedback={caption:'',captionTime:0,turkeyTime:0};
+const feedback={caption:'',captionTime:0,turkeyTime:0,events:[]};
 function announce(id){feedback.caption=DATA.voices[id].text;feedback.captionTime=4;SOUND.say(id);}
 function upgradeDescription(kind,id){
  if(id<0)return '此類別已沒有可取得的項目';
@@ -42,10 +42,26 @@ function riverEscapePose(e){
  return{x:from.x+(to.x-from.x)*f,y:from.y+(to.y-from.y)*f-Math.sin(u*Math.PI)*35,angle:(exiting?-f:1-f)*Math.PI*2};
 }
 const feedbackEnter=enter,feedbackEnemy=enemy,feedbackUpdate=update,feedbackRender=render,feedbackPause=pause,feedbackMenu=menu;
-enter=function(){SOUND.stopVoice();feedback.caption='';feedback.captionTime=0;feedback.turkeyTime=0;feedbackEnter();if(region===3&&wave===0){SOUND.cue('whistle');announce('police');}if(region===5&&boss)SOUND.cue('train');};
+enter=function(){SOUND.stopVoice();feedback.caption='';feedback.captionTime=0;feedback.turkeyTime=0;feedback.events=[];feedbackEnter();if(region===3&&wave===0){SOUND.cue('whistle');announce('police');}if(region===5&&boss)SOUND.cue('train');};
 enemy=function(){feedbackEnemy();const e=enemies[enemies.length-1];if(e.kind==='turkey'&&feedback.turkeyTime<=0){feedback.turkeyTime=10;SOUND.cue('turkey');announce('turkey');}};
 pause=function(){feedbackPause();if(state==='pause')SOUND.stopVoice();};
 menu=function(){SOUND.stopVoice();feedbackMenu();};
-update=function(dt){if(state!=='play')return;feedback.captionTime=Math.max(0,feedback.captionTime-dt);feedback.turkeyTime=Math.max(0,feedback.turkeyTime-dt);feedbackUpdate(dt);};
+update=function(dt){if(state!=='play')return;feedback.captionTime=Math.max(0,feedback.captionTime-dt);feedback.turkeyTime=Math.max(0,feedback.turkeyTime-dt);for(const e of feedback.events)e.t-=dt;feedback.events=feedback.events.filter(e=>e.t>0);feedbackUpdate(dt);};
 function drawFeedbackCaption(){if(feedback.captionTime>0&&['play','transition'].includes(state)){rect(330,82,620,30,'#14333fe8');text(feedback.caption,350,103,17);}}
 render=function(t){feedbackRender(t);drawFeedbackCaption();};
+
+const feedbackDash=dash,feedbackHurt=hurt,feedbackSkill=skill;
+dash=function(extra=false){const from={x:player.x,y:player.y};feedbackDash(extra);if(dist(from,player)>1)feedback.events.push({...from,ex:player.x,ey:player.y,t:.3,max:.3,kind:'dash'});};
+hurt=function(...args){const hp=player.hp,shield=player.shield,revive=player.skill===3;feedbackHurt(...args);if(shield&&!player.shield)feedback.events.push({x:player.x,y:player.y,t:.5,max:.5,kind:'shield'});if(revive&&player.skill===-1){SOUND.cue('revive');feedback.events.push({x:player.x,y:player.y,t:1,max:1,kind:'revive'});}else if(hp>player.hp)feedback.events.push({x:player.x,y:player.y,t:.45,max:.45,kind:'hit'});};
+skill=function(){const cd=player.skillcd,id=player.skill;feedbackSkill();if(player.skillcd>cd||id>=0&&player.skill===-1){SOUND.cue('skill');feedback.events.push({x:player.x,y:player.y,t:.5,max:.5,kind:'skill'});}};
+function drawReleaseFeedback(){
+ ctx.save();ctx.beginPath();ctx.rect(B.l,B.t,B.r-B.l,B.b-B.t);ctx.clip();
+ const action=boss?.action;if(action?.kind==='stomp'&&action.t>1){circle(action.x,action.y,70,'#152b4680');text('陰影追蹤中',action.x-45,action.y-75,16);}
+ const w=boss?.chargeWarning;if(w){ctx.strokeStyle='#ffdf8bbb';ctx.lineWidth=w.width;ctx.beginPath();ctx.moveTo(w.x,w.y);ctx.lineTo(w.ex,w.ey);ctx.stroke();text('衝鋒 '+w.t.toFixed(1)+' 秒',w.x-55,w.y-80,18);}
+ for(const h of hazards){if(h.t>0)continue;if(h.friendly){rect(h.x-12,h.y-25,24,48,'#69d7bc');rect(h.x-25,h.y-12,50,24,'#9be6c6');}else if(h.w&&region===1){for(let x=h.x+40;x<h.x+h.w;x+=90){rect(x,h.y+h.h/2-15,28,30,'#d7ab72');rect(x+4,h.y+h.h/2-12,20,5,'#f5da91');}}else if(region===8){rect(h.x-20,h.y-20,40,40,'#84958d');rect(h.x-14,h.y-15,22,10,'#aab4a0');}}
+ for(const h of journey.effects)if(h.wait<=0&&!h.owner&&region===4&&h.shape==='circle'){rect(h.x-11,h.y-28,22,54,'#8e95a3');rect(h.x-27,h.y-11,54,22,'#a6acb5');}
+ for(const s of shots){if(s.delay>0||s.car)continue;if(s.firework){ctx.strokeStyle='#f7d77b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.vx*.1,s.y-s.vy*.1);ctx.stroke();circle(s.x,s.y,5,'#fff0b4');}else if(s.team&&region===0){rect(s.x-14,s.y-9,28,18,'#bb7c59');for(let i=0;i<4;i++)rect(s.x-10+i*6,s.y-7,2,14,'#e0b281');}else if(s.team&&region===7){rect(s.x-7,s.y-5,14,10,'#dec477');rect(s.x-4,s.y-3,8,6,'#739b70');}else if(s.explosive){circle(s.x,s.y,9,'#d5b58a');circle(s.x-3,s.y-3,3,'#eed4a8');}else if(s.bounce){rect(s.x-5,s.y-5,10,10,'#b9c5bc');}}
+ for(const e of feedback.events){const k=1-e.t/e.max;ctx.globalAlpha=1-k;if(e.kind==='dash'){for(let i=0;i<5;i++){const f=i/4;rect(e.x+(e.ex-e.x)*f-6,e.y+(e.ey-e.y)*f-10,12,20,'#a9e6d5');}}else{ctx.strokeStyle=e.kind==='hit'?'#f3b299':'#a7e9da';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,18+k*36,0,Math.PI*2);ctx.stroke();if(e.kind==='shield'||e.kind==='revive')text(e.kind==='shield'?'護盾破裂':'復活',e.x-36,e.y-42-k*12,16);}}ctx.globalAlpha=1;
+ if(hitboxes){ctx.lineWidth=1;ctx.strokeStyle='#79f4e1';for(const e of [player,...combatTargets()]){ctx.beginPath();ctx.arc(e.x,e.y,e===player?12:e.r||14,0,Math.PI*2);ctx.stroke();}ctx.strokeStyle='#d5b3ff';for(const s of shots){ctx.beginPath();ctx.arc(s.x,s.y,(s.r||5)+(s.team?12:0),0,Math.PI*2);ctx.stroke();}for(const s of world.solids)ctx.strokeRect(s.x,s.y,s.w,s.h);for(const p of platforms)if(region===2){ctx.beginPath();ctx.arc(p.x,p.y,p.r-10,0,Math.PI*2);ctx.stroke();}}
+ ctx.restore();
+}

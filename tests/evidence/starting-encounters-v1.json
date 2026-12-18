@@ -1,0 +1,338 @@
+{
+  "method": "Isolated Boss encounters initialized with 6 HP, umbrella, no buffs and no skill; normal damage and actual combat; fixed 50 ms steps; automated driver. This is not a continuous no-upgrade story run.",
+  "records": [
+    {
+      "region": 0,
+      "mode": "story",
+      "loops": 1,
+      "diagnostic": false,
+      "stages": [
+        {
+          "total": 0,
+          "region": 0,
+          "wave": 3,
+          "boss": true,
+          "hp": 6,
+          "weapon": 0
+        }
+      ],
+      "attacks": 30,
+      "seconds": 11.000000000000021,
+      "peak": {
+        "enemies": 0,
+        "shots": 1,
+        "hazards": 1,
+        "effects": 0,
+        "motes": 1
+      },
+      "finished": true,
+      "total": 1,
+      "finalState": "choice",
+      "hp": 4,
+      "weapon": 0,
+      "invincible": false,
+      "final": {
+        "hp": 4,
+        "max": 6,
+        "buffs": [],
+        "skill": -1
+      }
+    },
+    {
+      "region": 1,
+      "mode": "story",
+      "loops": 1,
+      "diagnostic": false,
+      "stages": [
+        {
+          "total": 0,
+          "region": 1,
+          "wave": 1,
+          "boss": true,
+          "hp": 6,
+          "weapon": 0
+        }
+      ],
+      "attacks": 61,
+      "seconds": 24.650000000000215,
+      "peak": {
+        "enemies": 3,
+        "shots": 5,
+        "hazards": 4,
+        "effects": 0,
+        "motes": 4
+      },
+      "finished": true,
+      "total": 1,
+      "finalState": "choice",
+      "hp": 4,
+      "weapon": 0,
+      "invincible": false,
+      "final": {
+        "hp": 4,
+        "max": 6,
+        "buffs": [],
+        "skill": -1
+      }
+    },
+    {
+      "region": 2,
+      "mode": "story",
+      "loops": 1,
+      "diagnostic": false,
+      "stages": [
+        {
+          "total": 0,
+          "region": 2,
+          "wave": 3,
+          "boss": true,
+          "hp": 6,
+          "weapon": 0
+        }
+      ],
+      "attacks": 50,
+      "seconds": 28.750000000000274,
+      "peak": {
+        "enemies": 0,
+        "shots": 0,
+        "hazards": 0,
+        "effects": 0,
+        "motes": 1
+      },
+      "finished": true,
+      "total": 1,
+      "finalState": "choice",
+      "hp": 2,
+      "weapon": 0,
+      "invincible": false,
+      "final": {
+        "hp": 2,
+        "max": 6,
+        "buffs": [],
+        "skill": -1
+      }
+    },
+    {
+      "region": 3,
+      "mode": "story",
+      "loops": 1,
+      "diagnostic": false,
+      "stages": [
+        {
+          "total": 0,
+          "region": 3,
+          "wave": 3,
+          "boss": true,
+          "hp": 6,
+          "weapon": 0
+        }
+      ],
+      "attacks": 65,
+      "seconds": 24.450000000000212,
+      "peak": {
+        "enemies": 3,
+        "shots": 13,
+        "hazards": 0,
+        "effects": 8,
+        "motes": 2
+      },
+      "finished": true,
+      "total": 1,
+      "finalState": "choice",
+      "hp": 6,
+      "weapon": 0,
+      "invincible": false,
+      "final": {
+        "hp": 6,
+        "max": 6,
+        "buffs": [],
+        "skill": -1
+      }
+    },
+    {
+      "region": 4,
+      "mode": "story",
+      "loops": 1,
+      "diagnostic": false,
+      "stages": [
+        {
+          "total": 0,
+          "region": 4,
+          "wave": 3,
+          "boss": true,
+          "hp": 6,
+          "weapon": 0
+        }
+      ],
+      "attacks": 139,
+      "seconds": 70.69999999999813,
+      "peak": {
+        "enemies": 0,
+        "shots": 9,
+        "hazards": 0,
+        "effects": 6,
+        "motes": 1
+      },
+      "finished": true,
+      "total": 1,
+      "finalState": "choice",
+      "hp": 6,
+      "weapon": 0,
+      "invincible": false,
+      "final": {
+        "hp": 6,
+        "max": 6,
+        "buffs": [],
+        "skill": -1
+      }
+    },
+    {
+      "region": 5,
+      "mode": "story",
+      "loops": 1,
+      "diagnostic": false,
+      "stages": [
+        {
+          "total": 0,
+          "region": 5,
+          "wave": 3,
+          "boss": true,
+          "hp": 6,
+          "weapon": 0
+        }
+      ],
+      "attacks": 0,
+      "seconds": 120.04999999999532,
+      "peak": {
+        "enemies": 0,
+        "shots": 0,
+        "hazards": 0,
+        "effects": 19,
+        "motes": 0
+      },
+      "finished": true,
+      "total": 1,
+      "finalState": "choice",
+      "hp": 6,
+      "weapon": 0,
+      "invincible": false,
+      "final": {
+        "hp": 6,
+        "max": 6,
+        "buffs": [],
+        "skill": -1
+      }
+    },
+    {
+      "region": 7,
+      "mode": "story",
+      "loops": 1,
+      "diagnostic": false,
+      "stages": [
+        {
+          "total": 0,
+          "region": 7,
+          "wave": 3,
+          "boss": true,
+          "hp": 6,
+          "weapon": 0
+        }
+      ],
+      "attacks": 37,
+      "seconds": 25.00000000000022,
+      "peak": {
+        "enemies": 0,
+        "shots": 12,
+        "hazards": 0,
+        "effects": 1,
+        "motes": 1
+      },
+      "finished": true,
+      "total": 1,
+      "finalState": "choice",
+      "hp": 4,
+      "weapon": 0,
+      "invincible": false,
+      "final": {
+        "hp": 4,
+        "max": 6,
+        "buffs": [],
+        "skill": -1
+      }
+    },
+    {
+      "region": 8,
+      "mode": "story",
+      "loops": 1,
+      "diagnostic": false,
+      "stages": [
+        {
+          "total": 0,
+          "region": 8,
+          "wave": 1,
+          "boss": true,
+          "hp": 6,
+          "weapon": 0
+        }
+      ],
+      "attacks": 50,
+      "seconds": 38.54999999999995,
+      "peak": {
+        "enemies": 0,
+        "shots": 5,
+        "hazards": 3,
+        "effects": 5,
+        "motes": 1
+      },
+      "finished": true,
+      "total": 1,
+      "finalState": "choice",
+      "hp": 4,
+      "weapon": 0,
+      "invincible": false,
+      "final": {
+        "hp": 4,
+        "max": 6,
+        "buffs": [],
+        "skill": -1
+      }
+    },
+    {
+      "region": 9,
+      "mode": "story",
+      "loops": 1,
+      "diagnostic": false,
+      "stages": [
+        {
+          "total": 0,
+          "region": 9,
+          "wave": 3,
+          "boss": true,
+          "hp": 6,
+          "weapon": 0
+        }
+      ],
+      "attacks": 53,
+      "seconds": 29.85000000000029,
+      "peak": {
+        "enemies": 0,
+        "shots": 1,
+        "hazards": 0,
+        "effects": 12,
+        "motes": 1
+      },
+      "finished": true,
+      "total": 1,
+      "finalState": "win",
+      "hp": 6,
+      "weapon": 0,
+      "invincible": false,
+      "final": {
+        "hp": 6,
+        "max": 6,
+        "buffs": [],
+        "skill": -1
+      }
+    }
+  ]
+}

@@ -40,6 +40,7 @@ function updateProjectiles(dt) {
    const tx=dx>0?(B.r-ax)/dx:dx<0?(B.l-ax)/dx:Infinity,ty=dy>0?(B.b-ay)/dy:dy<0?(B.t-ay)/dy:Infinity;
    const ratio=Math.max(0,Math.min(1,tx,ty));if(ratio<1){boundaryX=tx<=ty;boundaryY=ty<=tx;s.x=ax+dx*ratio;s.y=ay+dy*ratio;}
   }
+  if(s.visualOnly){if(boundaryX||boundaryY)s.life=0;continue;}
   const wall=s.car?null:traceWorld(ax,ay,s.x,s.y,s.r||5,s.height||0);
   if(wall?.blocked){s.x=wall.x;s.y=wall.y;}
   const distance=Math.hypot(s.x-ax,s.y-ay);s.distance=(s.distance||0)+distance;s.northDistance=(s.northDistance||0)+distance;

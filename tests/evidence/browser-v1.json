@@ -1,0 +1,2666 @@
+{
+  "browser": "Chrome/159.0.8154.59",
+  "tests": [
+    {
+      "name": "real page loads every game module and the main menu",
+      "passed": true,
+      "detail": {
+        "state": "menu"
+      }
+    },
+    {
+      "name": "trusted keyboard movement, attack, pause and resume",
+      "passed": true,
+      "detail": {
+        "x": 718.5765000000019,
+        "audio": "running",
+        "hp": 6
+      }
+    },
+    {
+      "name": "settings change, custom key and volumes survive a real reload",
+      "passed": true,
+      "detail": {
+        "keys": {
+          "up": "KeyW",
+          "down": "KeyS",
+          "left": "KeyA",
+          "right": "KeyD",
+          "attack": "KeyJ",
+          "skill": "ShiftLeft",
+          "dash": "KeyE"
+        },
+        "audio": {
+          "master": 0.65,
+          "effects": 0.6,
+          "music": 0.15
+        }
+      }
+    },
+    {
+      "name": "16:9 canvas and scrollable settings fit desktop viewports",
+      "passed": true,
+      "detail": [
+        {
+          "width": 1280,
+          "height": 720,
+          "horizontalOverflow": false,
+          "headingTop": 28,
+          "panelTop": 0
+        },
+        {
+          "width": 960,
+          "height": 540,
+          "horizontalOverflow": false,
+          "headingTop": 20,
+          "panelTop": 0
+        },
+        {
+          "width": 800,
+          "height": 450,
+          "horizontalOverflow": false,
+          "headingTop": 20,
+          "panelTop": 0
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "horizontalOverflow": false,
+          "headingTop": 20,
+          "panelTop": 0
+        }
+      ]
+    },
+    {
+      "name": "normal first wave clears using only keyboard and the starting umbrella",
+      "passed": true,
+      "detail": {
+        "state": "choice",
+        "total": 1,
+        "hp": 6,
+        "weapon": 0,
+        "invincible": false,
+        "rate": 1,
+        "inputs": 30,
+        "wallSeconds": 10.254
+      }
+    },
+    {
+      "name": "every region and boss updates and renders in actual Chromium",
+      "passed": true,
+      "detail": [
+        {
+          "region": 0,
+          "boss": false,
+          "state": "play",
+          "clock": 5.271999999999987,
+          "enemies": 4,
+          "shots": 0
+        },
+        {
+          "region": 0,
+          "boss": true,
+          "state": "play",
+          "clock": 5.394399999999988,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 1,
+          "boss": false,
+          "state": "play",
+          "clock": 5.383299999999986,
+          "enemies": 0,
+          "shots": 9
+        },
+        {
+          "region": 1,
+          "boss": true,
+          "state": "play",
+          "clock": 5.383299999999987,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 2,
+          "boss": false,
+          "state": "play",
+          "clock": 5.44989999999999,
+          "enemies": 5,
+          "shots": 1
+        },
+        {
+          "region": 2,
+          "boss": true,
+          "state": "play",
+          "clock": 5.372199999999989,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 3,
+          "boss": false,
+          "state": "play",
+          "clock": 5.42229999999999,
+          "enemies": 5,
+          "shots": 1
+        },
+        {
+          "region": 3,
+          "boss": true,
+          "state": "play",
+          "clock": 5.489199999999992,
+          "enemies": 2,
+          "shots": 2
+        },
+        {
+          "region": 4,
+          "boss": false,
+          "state": "play",
+          "clock": 5.350099999999987,
+          "enemies": 5,
+          "shots": 1
+        },
+        {
+          "region": 4,
+          "boss": true,
+          "state": "play",
+          "clock": 5.372199999999986,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 5,
+          "boss": false,
+          "state": "play",
+          "clock": 5.3833999999999875,
+          "enemies": 5,
+          "shots": 0
+        },
+        {
+          "region": 5,
+          "boss": true,
+          "state": "play",
+          "clock": 5.372299999999988,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 6,
+          "boss": false,
+          "state": "play",
+          "clock": 5.333299999999986,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 7,
+          "boss": false,
+          "state": "play",
+          "clock": 5.3609999999999856,
+          "enemies": 5,
+          "shots": 0
+        },
+        {
+          "region": 7,
+          "boss": true,
+          "state": "play",
+          "clock": 5.349999999999986,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 8,
+          "boss": false,
+          "state": "play",
+          "clock": 5.33329999999999,
+          "enemies": 5,
+          "shots": 0
+        },
+        {
+          "region": 8,
+          "boss": true,
+          "state": "play",
+          "clock": 5.3333999999999895,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 9,
+          "boss": false,
+          "state": "play",
+          "clock": 5.349999999999987,
+          "enemies": 5,
+          "shots": 0
+        },
+        {
+          "region": 9,
+          "boss": true,
+          "state": "play",
+          "clock": 5.366599999999988,
+          "enemies": 0,
+          "shots": 0
+        }
+      ]
+    },
+    {
+      "name": "upgrade cards fit a small viewport and selections advance",
+      "passed": true,
+      "detail": {
+        "overflow": false,
+        "buttons": [
+          {
+            "top": 156.296875,
+            "bottom": 306.296875,
+            "left": 81.609375,
+            "right": 235.203125
+          },
+          {
+            "top": 156.296875,
+            "bottom": 306.296875,
+            "left": 243.203125,
+            "right": 396.796875
+          },
+          {
+            "top": 156.296875,
+            "bottom": 306.296875,
+            "left": 404.796875,
+            "right": 558.390625
+          }
+        ],
+        "top": 0,
+        "bottom": 360
+      }
+    },
+    {
+      "name": "release scenes, icons and full collision overlays render and advance",
+      "passed": true,
+      "detail": {
+        "descent": true,
+        "icons": 3,
+        "charge": true
+      }
+    },
+    {
+      "name": "offline audio renders all weapon signatures and cues without clipping",
+      "passed": true,
+      "detail": {
+        "peak": 0.06273796409368515,
+        "rms": 0.004506504771227053,
+        "signatures": [
+          6.2517,
+          7.172,
+          24.1826,
+          13.0293,
+          3.046,
+          13.201,
+          13.007,
+          9.379
+        ]
+      }
+    },
+    {
+      "name": "normal-damage story completes through movement, combat and real upgrade callbacks",
+      "passed": true,
+      "detail": {
+        "mode": "story",
+        "loops": 1,
+        "diagnostic": false,
+        "stages": [
+          {
+            "total": 0,
+            "region": 0,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 1,
+            "region": 0,
+            "wave": 1,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 2,
+            "region": 0,
+            "wave": 2,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 3,
+            "region": 0,
+            "wave": 3,
+            "boss": true,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 4,
+            "region": 1,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 5,
+            "region": 1,
+            "wave": 1,
+            "boss": true,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 6,
+            "region": 2,
+            "wave": 0,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 7,
+            "region": 2,
+            "wave": 1,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 8,
+            "region": 2,
+            "wave": 2,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 9,
+            "region": 2,
+            "wave": 3,
+            "boss": true,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 10,
+            "region": 3,
+            "wave": 0,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 11,
+            "region": 3,
+            "wave": 1,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 12,
+            "region": 3,
+            "wave": 2,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 13,
+            "region": 3,
+            "wave": 3,
+            "boss": true,
+            "hp": 10,
+            "weapon": 0
+          },
+          {
+            "total": 14,
+            "region": 4,
+            "wave": 0,
+            "boss": false,
+            "hp": 10,
+            "weapon": 0
+          },
+          {
+            "total": 15,
+            "region": 4,
+            "wave": 1,
+            "boss": false,
+            "hp": 12,
+            "weapon": 0
+          },
+          {
+            "total": 16,
+            "region": 4,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 17,
+            "region": 4,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 18,
+            "region": 5,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 19,
+            "region": 5,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 20,
+            "region": 5,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 21,
+            "region": 5,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 22,
+            "region": 6,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 23,
+            "region": 7,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 24,
+            "region": 7,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 25,
+            "region": 7,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 26,
+            "region": 7,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 27,
+            "region": 8,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 28,
+            "region": 8,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 29,
+            "region": 9,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 30,
+            "region": 9,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 31,
+            "region": 9,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 32,
+            "region": 9,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          }
+        ],
+        "attacks": 684,
+        "seconds": 633.9999999999711,
+        "peak": {
+          "enemies": 6,
+          "shots": 28,
+          "hazards": 7,
+          "effects": 19,
+          "motes": 5
+        },
+        "finished": true,
+        "total": 33,
+        "finalState": "win",
+        "hp": 14,
+        "weapon": 0,
+        "invincible": false
+      }
+    },
+    {
+      "name": "normal-damage endless completes through movement, combat and real upgrade callbacks",
+      "passed": true,
+      "detail": {
+        "mode": "endless",
+        "loops": 3,
+        "diagnostic": false,
+        "stages": [
+          {
+            "total": 0,
+            "region": 0,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 1,
+            "region": 0,
+            "wave": 1,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 2,
+            "region": 0,
+            "wave": 2,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 3,
+            "region": 0,
+            "wave": 3,
+            "boss": true,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 4,
+            "region": 1,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 5,
+            "region": 1,
+            "wave": 1,
+            "boss": true,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 6,
+            "region": 2,
+            "wave": 0,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 7,
+            "region": 2,
+            "wave": 1,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 8,
+            "region": 2,
+            "wave": 2,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 9,
+            "region": 2,
+            "wave": 3,
+            "boss": true,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 10,
+            "region": 3,
+            "wave": 0,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 11,
+            "region": 3,
+            "wave": 1,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 12,
+            "region": 3,
+            "wave": 2,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 13,
+            "region": 3,
+            "wave": 3,
+            "boss": true,
+            "hp": 10,
+            "weapon": 0
+          },
+          {
+            "total": 14,
+            "region": 4,
+            "wave": 0,
+            "boss": false,
+            "hp": 10,
+            "weapon": 0
+          },
+          {
+            "total": 15,
+            "region": 4,
+            "wave": 1,
+            "boss": false,
+            "hp": 12,
+            "weapon": 0
+          },
+          {
+            "total": 16,
+            "region": 4,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 17,
+            "region": 4,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 18,
+            "region": 5,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 19,
+            "region": 5,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 20,
+            "region": 5,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 21,
+            "region": 5,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 22,
+            "region": 6,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 23,
+            "region": 7,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 24,
+            "region": 7,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 25,
+            "region": 7,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 26,
+            "region": 7,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 27,
+            "region": 8,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 28,
+            "region": 8,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 29,
+            "region": 9,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 30,
+            "region": 9,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 31,
+            "region": 9,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 32,
+            "region": 9,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 33,
+            "region": 0,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 34,
+            "region": 0,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 35,
+            "region": 0,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 36,
+            "region": 0,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 37,
+            "region": 1,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 38,
+            "region": 1,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 39,
+            "region": 2,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 40,
+            "region": 2,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 41,
+            "region": 2,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 42,
+            "region": 2,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 43,
+            "region": 3,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 44,
+            "region": 3,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 45,
+            "region": 3,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 46,
+            "region": 3,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 47,
+            "region": 4,
+            "wave": 0,
+            "boss": false,
+            "hp": 13,
+            "weapon": 0
+          },
+          {
+            "total": 48,
+            "region": 4,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 49,
+            "region": 4,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 50,
+            "region": 4,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 51,
+            "region": 5,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 52,
+            "region": 5,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 53,
+            "region": 5,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 54,
+            "region": 5,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 55,
+            "region": 6,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 56,
+            "region": 7,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 57,
+            "region": 7,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 58,
+            "region": 7,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 59,
+            "region": 7,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 60,
+            "region": 8,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 61,
+            "region": 8,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 62,
+            "region": 9,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 63,
+            "region": 9,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 64,
+            "region": 9,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 65,
+            "region": 9,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 66,
+            "region": 0,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 67,
+            "region": 0,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 68,
+            "region": 0,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 69,
+            "region": 0,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 70,
+            "region": 1,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 71,
+            "region": 1,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 72,
+            "region": 2,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 73,
+            "region": 2,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 74,
+            "region": 2,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 75,
+            "region": 2,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 76,
+            "region": 3,
+            "wave": 0,
+            "boss": false,
+            "hp": 13,
+            "weapon": 0
+          },
+          {
+            "total": 77,
+            "region": 3,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 78,
+            "region": 3,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 79,
+            "region": 3,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 80,
+            "region": 4,
+            "wave": 0,
+            "boss": false,
+            "hp": 13,
+            "weapon": 0
+          },
+          {
+            "total": 81,
+            "region": 4,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 82,
+            "region": 4,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 83,
+            "region": 4,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 84,
+            "region": 5,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 85,
+            "region": 5,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 86,
+            "region": 5,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 87,
+            "region": 5,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 88,
+            "region": 6,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 89,
+            "region": 7,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 90,
+            "region": 7,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 91,
+            "region": 7,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 92,
+            "region": 7,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 93,
+            "region": 8,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 94,
+            "region": 8,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 95,
+            "region": 9,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 96,
+            "region": 9,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 97,
+            "region": 9,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 98,
+            "region": 9,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          }
+        ],
+        "attacks": 2041,
+        "seconds": 1897.8999999988216,
+        "peak": {
+          "enemies": 7,
+          "shots": 28,
+          "hazards": 7,
+          "effects": 19,
+          "motes": 9
+        },
+        "finished": true,
+        "total": 99,
+        "finalState": "choice",
+        "hp": 14,
+        "weapon": 0,
+        "invincible": false
+      }
+    },
+    {
+      "name": "story diagnostic campaign uses actual attacks and automatic wave conditions",
+      "passed": true,
+      "detail": {
+        "mode": "story",
+        "loops": 1,
+        "diagnostic": true,
+        "stages": [
+          {
+            "total": 0,
+            "region": 0,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 1,
+            "region": 0,
+            "wave": 1,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 2,
+            "region": 0,
+            "wave": 2,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 3,
+            "region": 0,
+            "wave": 3,
+            "boss": true,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 4,
+            "region": 1,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 5,
+            "region": 1,
+            "wave": 1,
+            "boss": true,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 6,
+            "region": 2,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 7,
+            "region": 2,
+            "wave": 1,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 8,
+            "region": 2,
+            "wave": 2,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 9,
+            "region": 2,
+            "wave": 3,
+            "boss": true,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 10,
+            "region": 3,
+            "wave": 0,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 11,
+            "region": 3,
+            "wave": 1,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 12,
+            "region": 3,
+            "wave": 2,
+            "boss": false,
+            "hp": 10,
+            "weapon": 0
+          },
+          {
+            "total": 13,
+            "region": 3,
+            "wave": 3,
+            "boss": true,
+            "hp": 10,
+            "weapon": 0
+          },
+          {
+            "total": 14,
+            "region": 4,
+            "wave": 0,
+            "boss": false,
+            "hp": 12,
+            "weapon": 0
+          },
+          {
+            "total": 15,
+            "region": 4,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 16,
+            "region": 4,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 17,
+            "region": 4,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 18,
+            "region": 5,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 19,
+            "region": 5,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 20,
+            "region": 5,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 21,
+            "region": 5,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 22,
+            "region": 6,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 23,
+            "region": 7,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 24,
+            "region": 7,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 25,
+            "region": 7,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 26,
+            "region": 7,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 27,
+            "region": 8,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 28,
+            "region": 8,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 29,
+            "region": 9,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 30,
+            "region": 9,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 31,
+            "region": 9,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 32,
+            "region": 9,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          }
+        ],
+        "attacks": 651,
+        "seconds": 579.9000000000203,
+        "peak": {
+          "enemies": 9,
+          "shots": 16,
+          "hazards": 4,
+          "effects": 18,
+          "motes": 5
+        },
+        "finished": true,
+        "total": 33,
+        "finalState": "win",
+        "hp": 14,
+        "weapon": 0,
+        "invincible": true
+      }
+    },
+    {
+      "name": "endless diagnostic campaign uses actual attacks and automatic wave conditions",
+      "passed": true,
+      "detail": {
+        "mode": "endless",
+        "loops": 3,
+        "diagnostic": true,
+        "stages": [
+          {
+            "total": 0,
+            "region": 0,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 1,
+            "region": 0,
+            "wave": 1,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 2,
+            "region": 0,
+            "wave": 2,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 3,
+            "region": 0,
+            "wave": 3,
+            "boss": true,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 4,
+            "region": 1,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 5,
+            "region": 1,
+            "wave": 1,
+            "boss": true,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 6,
+            "region": 2,
+            "wave": 0,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 7,
+            "region": 2,
+            "wave": 1,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 8,
+            "region": 2,
+            "wave": 2,
+            "boss": false,
+            "hp": 6,
+            "weapon": 0
+          },
+          {
+            "total": 9,
+            "region": 2,
+            "wave": 3,
+            "boss": true,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 10,
+            "region": 3,
+            "wave": 0,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 11,
+            "region": 3,
+            "wave": 1,
+            "boss": false,
+            "hp": 8,
+            "weapon": 0
+          },
+          {
+            "total": 12,
+            "region": 3,
+            "wave": 2,
+            "boss": false,
+            "hp": 10,
+            "weapon": 0
+          },
+          {
+            "total": 13,
+            "region": 3,
+            "wave": 3,
+            "boss": true,
+            "hp": 10,
+            "weapon": 0
+          },
+          {
+            "total": 14,
+            "region": 4,
+            "wave": 0,
+            "boss": false,
+            "hp": 12,
+            "weapon": 0
+          },
+          {
+            "total": 15,
+            "region": 4,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 16,
+            "region": 4,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 17,
+            "region": 4,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 18,
+            "region": 5,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 19,
+            "region": 5,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 20,
+            "region": 5,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 21,
+            "region": 5,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 22,
+            "region": 6,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 23,
+            "region": 7,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 24,
+            "region": 7,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 25,
+            "region": 7,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 26,
+            "region": 7,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 27,
+            "region": 8,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 28,
+            "region": 8,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 29,
+            "region": 9,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 30,
+            "region": 9,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 31,
+            "region": 9,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 32,
+            "region": 9,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 33,
+            "region": 0,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 34,
+            "region": 0,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 35,
+            "region": 0,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 36,
+            "region": 0,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 37,
+            "region": 1,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 38,
+            "region": 1,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 39,
+            "region": 2,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 40,
+            "region": 2,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 41,
+            "region": 2,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 42,
+            "region": 2,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 43,
+            "region": 3,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 44,
+            "region": 3,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 45,
+            "region": 3,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 46,
+            "region": 3,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 47,
+            "region": 4,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 48,
+            "region": 4,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 49,
+            "region": 4,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 50,
+            "region": 4,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 51,
+            "region": 5,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 52,
+            "region": 5,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 53,
+            "region": 5,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 54,
+            "region": 5,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 55,
+            "region": 6,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 56,
+            "region": 7,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 57,
+            "region": 7,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 58,
+            "region": 7,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 59,
+            "region": 7,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 60,
+            "region": 8,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 61,
+            "region": 8,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 62,
+            "region": 9,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 63,
+            "region": 9,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 64,
+            "region": 9,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 65,
+            "region": 9,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 66,
+            "region": 0,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 67,
+            "region": 0,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 68,
+            "region": 0,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 69,
+            "region": 0,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 70,
+            "region": 1,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 71,
+            "region": 1,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 72,
+            "region": 2,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 73,
+            "region": 2,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 74,
+            "region": 2,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 75,
+            "region": 2,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 76,
+            "region": 3,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 77,
+            "region": 3,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 78,
+            "region": 3,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 79,
+            "region": 3,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 80,
+            "region": 4,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 81,
+            "region": 4,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 82,
+            "region": 4,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 83,
+            "region": 4,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 84,
+            "region": 5,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 85,
+            "region": 5,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 86,
+            "region": 5,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 87,
+            "region": 5,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 88,
+            "region": 6,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 89,
+            "region": 7,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 90,
+            "region": 7,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 91,
+            "region": 7,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 92,
+            "region": 7,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 93,
+            "region": 8,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 94,
+            "region": 8,
+            "wave": 1,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 95,
+            "region": 9,
+            "wave": 0,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 96,
+            "region": 9,
+            "wave": 1,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 97,
+            "region": 9,
+            "wave": 2,
+            "boss": false,
+            "hp": 14,
+            "weapon": 0
+          },
+          {
+            "total": 98,
+            "region": 9,
+            "wave": 3,
+            "boss": true,
+            "hp": 14,
+            "weapon": 0
+          }
+        ],
+        "attacks": 1948,
+        "seconds": 1706.3999999989958,
+        "peak": {
+          "enemies": 9,
+          "shots": 16,
+          "hazards": 4,
+          "effects": 19,
+          "motes": 5
+        },
+        "finished": true,
+        "total": 99,
+        "finalState": "choice",
+        "hp": 14,
+        "weapon": 0,
+        "invincible": true
+      }
+    },
+    {
+      "name": "browser console has no uncaught game errors",
+      "passed": true,
+      "detail": {
+        "issues": 9
+      }
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "issues": [
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 71,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 72,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 73,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 74,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 71,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 72,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 73,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 74,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "DeprecationIssue",
+      "details": {
+        "deprecationIssueDetails": {
+          "affectedFrame": {
+            "frameId": "EBDC460AE298E8284992EE004098EF49"
+          },
+          "sourceCodeLocation": {
+            "scriptId": "5",
+            "url": "http://127.0.0.1:51086/js/audio.js",
+            "lineNumber": 30,
+            "columnNumber": 294
+          },
+          "type": "TextToSpeech_DisallowedByAutoplay"
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    "01-menu.png",
+    "02-keelung.png",
+    "03-settings.png",
+    "04-settings-small.png",
+    "06-normal-wave-clear.png",
+    "region-1-road.png",
+    "region-1-boss.png",
+    "region-2-road.png",
+    "region-2-boss.png",
+    "region-3-road.png",
+    "region-3-boss.png",
+    "region-4-road.png",
+    "region-4-boss.png",
+    "region-5-road.png",
+    "region-5-boss.png",
+    "region-6-road.png",
+    "region-6-boss.png",
+    "region-7-road.png",
+    "region-8-road.png",
+    "region-8-boss.png",
+    "region-9-road.png",
+    "region-9-boss.png",
+    "region-10-road.png",
+    "region-10-boss.png",
+    "05-cards-small.png",
+    "10-sunrise-descent.png",
+    "11-charge-warning-and-collisions.png",
+    "09-normal-damage-story-ending.png",
+    "12-normal-damage-endless-99.png",
+    "07-story-diagnostic-ending.png",
+    "08-endless-diagnostic-loop.png"
+  ],
+  "limitations": [
+    "Headless browser: audio graph checked, audible quality not evaluated.",
+    "Encounter screenshots use debug region selection; not proof of normal-mode completion.",
+    "Normal-damage story and three-loop endless use an automated controller and fixed 50 ms updates with seed 73129. They choose offered buffs/skills; these are not no-upgrade runs or human difficulty reviews.",
+    "Diagnostic campaigns use invincibility and fixed time steps; they validate progression and object bounds, not normal-difficulty completion."
+  ]
+}

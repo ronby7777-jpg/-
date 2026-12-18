@@ -1,13 +1,15 @@
 {
   "name": "island-loop",
-  "version": "0.6.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Taiwan roguelike in development",
+  "description": "Taiwan island roguelike — complete first release",
   "scripts": {
     "start": "node serve.cjs",
     "test": "node tests/run.cjs",
     "test:browser": "node tests/browser.cjs",
     "test:campaign": "node tests/browser.cjs --campaign",
-    "test:flow": "node tests/campaign.cjs"
+    "test:flow": "node tests/campaign.cjs",
+    "test:matrix": "node tests/campaign-matrix.cjs",
+    "test:encounters": "node tests/encounters.cjs"
   }
 }

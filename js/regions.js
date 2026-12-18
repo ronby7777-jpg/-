@@ -1,8 +1,6 @@
 'use strict';
 // Northern region simulation. Managed enemies are never moved by generic AI.
-const NORTH = Object.freeze({dashRange:310, dashCone:.78, platformRadius:60,
-  puddleLifetime:18, puddleInterval:4, trafficCycle:10, trafficOpen:5,
-  trafficInterval:1.35, windPeriod:6, kiteSpeed:420, kiteRadius:26});
+const NORTH = Object.freeze(DATA.north);
 const regional={puddles:[],dryers:[],timer:0,travel:0,lastX:0,wind:0,
   sweeps:[],traffic:[],puddleTick:0};
 const baseEnter=enter,baseUpdate=update,baseEnemy=enemy,baseBoss=bossAction,
@@ -67,7 +65,7 @@ enter=function(){
     regional.traffic=Array.from({length:5},(_,i)=>({x:260+i*190,direction:i%2?1:-1,t:.7+i*.24}));
   }
   if(region===2){platforms=northCreatePlatforms();player.x=platforms[0].x;player.y=platforms[0].y;}
-  if(boss){boss.action=null;boss.vx=130;boss.vy=55;boss.timer=0;boss.dockTime=2;boss.charging=false;}
+  if(boss){boss.action=null;boss.vx=130;boss.vy=55;boss.timer=0;boss.dockTime=2;boss.charging=false;boss.chargeCooldown=0;boss.chargeWarning=null;}
 };
 dash=function(extra=false){
   if(region!==2)return baseDash(extra);
@@ -77,7 +75,7 @@ dash=function(extra=false){
   if(!dx&&!dy){dx=player.face.x;dy=player.face.y;}
   const target=northDashTarget(player,dx,dy);if(!target)return;
   player.x=target.x;player.y=target.y;player.still=0;player.immune=Math.max(.3,player.immune);
-  player[field]=Math.max(1,10-(has(7)?2:0)-(extra&&has(13)?3:0));SOUND.play(1000);
+  player[field]=Math.max(1,D.rules.dashCooldown-(has(7)?2:0)-(extra&&has(13)?3:0));SOUND.cue('dash');
 };
 function northAimKite(e){
   e.origin={x:e.x,y:e.y};e.target={x:clamp(player.x,60,1220),y:clamp(player.y,200,605)};
@@ -186,26 +184,44 @@ function northAdvanceMeatball(dt){
   if(boss.y<230||boss.y>580){boss.vy*=-1;boss.y=clamp(boss.y,230,580);boss.charging=false;}
   if(dist(boss,player)<boss.r+12)hurt();
 }
+function northChargePlan(){
+ const n=dist(boss,player)||1,dx=(player.x-boss.x)/n,dy=(player.y-boss.y)/n;
+ const tx=dx>0?(1180-boss.x)/dx:dx<0?(100-boss.x)/dx:Infinity,ty=dy>0?(580-boss.y)/dy:dy<0?(230-boss.y)/dy:Infinity,length=Math.max(0,Math.min(tx,ty));
+ const plan={x:boss.x,y:boss.y,ex:boss.x+dx*length,ey:boss.y+dy*length,dx,dy,t:NORTH.chargeWarning,width:(boss.r+12)*2};
+ // A connected graph alone does not guarantee a refuge from this particular line.
+ // Reposition before charging if every available first dash lands on the path.
+ const refuge=northDirections.map(d=>northDashTarget(player,d.x,d.y)).find(p=>p&&northPointToSegment(p,boss,{x:plan.ex,y:plan.ey})>boss.r+24);
+ return refuge?{...plan,refuge:{x:refuge.x,y:refuge.y}}:null;
+}
 bossAction=function(dt){
   if(!boss||region>2)return baseBoss(dt);
   boss.stun=Math.max(0,boss.stun-dt);if(boss.stun)return;
   boss.glow=Math.max(0,(boss.glow||0)-dt);boss.blow=Math.max(0,(boss.blow||0)-dt);boss.t-=dt;
-  if(region===2){northAdvanceMeatball(dt);
+  if(region===2){
+    boss.chargeCooldown=Math.max(0,(boss.chargeCooldown||0)-dt);
+    if(boss.chargeWarning){const w=boss.chargeWarning;w.t-=dt;
+      if(w.t<=0){boss.vx=w.dx*NORTH.chargeSpeed;boss.vy=w.dy*NORTH.chargeSpeed;boss.charging=true;boss.chargeWarning=null;}
+      return;
+    }
+    northAdvanceMeatball(dt);
     if(boss.t<=0&&!boss.charging){boss.t=4.5;
-      if(boss.phase++%2){for(const s of shots)if(!s.team&&dist(s,boss)<260){s.team=1;s.vx*=-1;s.vy*=-1;s.life=Math.min(s.life,2);}boss.blow=1;}
-      else{const n=dist(boss,player)||1;boss.vx=(player.x-boss.x)/n*230;boss.vy=(player.y-boss.y)/n*230;boss.charging=true;}
+      if(boss.chargeCooldown<=0){const plan=northChargePlan();
+        if(!plan){boss.t=.5;boss.dockTime=1;boss.vx=Math.sign(player.x-boss.x)*70;boss.vy=player.y>400?-90:90;return;}
+        boss.chargeWarning=plan;
+        boss.chargeCooldown=NORTH.chargeInterval;boss.vx=boss.vy=0;SOUND.warn();
+      }else{for(const s of shots)if(!s.team&&dist(s,boss)<260){s.team=1;s.vx*=-1;s.vy*=-1;s.life=Math.min(s.life,2);}boss.blow=1;}
     }return;
   }
-  if(boss.action){boss.action.t-=dt;if(boss.action.t<=0){
+  if(boss.action){const action=boss.action;if(action.kind==='stomp'&&action.t>1){action.x=player.x;action.y=player.y;}boss.action.t-=dt;if(action.kind==='stomp'&&action.t<=1&&!action.locked){action.locked=true;warning(action.x,action.y,70,Math.max(.01,action.t));}if(boss.action.t<=0){
     if(boss.action.kind==='stomp'){boss.x=boss.action.x;boss.y=boss.action.y;}
     if(boss.action.kind==='cake')foods.push({x:boss.action.x,y:boss.action.y,life:15,half:true});
     boss.action=null;
   }return;}
   if(boss.t>0)return;const phase=boss.phase++%4;boss.t=3;
-  if(region===0){if(phase%2===0){boss.action={kind:'stomp',x:player.x,y:player.y,t:1};warning(player.x,player.y,70,1);}
+  if(region===0){if(phase%2===0){boss.action={kind:'stomp',x:player.x,y:player.y,t:2,locked:false};}
     else fireAt(boss,260,{bounce:2,r:13});
   }else{
-    if(phase===0)for(let i=0;i<5;i++)warning(rand(90,1190),rand(230,580),48,1.2+i*.25);
+    if(phase===0)northFireworks();
     if(phase===1)warning(40+Math.floor(rand(0,3))*400,180,0,2.5,{w:400,h:445,damage:4});
     if(phase===2)for(let i=0;i<3;i++)enemy();
     if(phase===3){const top=Math.random()<.5;warning(40,top?180:402.5,0,2,{w:1200,h:222.5});boss.action={kind:'cake',t:2.5,x:rand(100,1180),y:top?290:510};}
@@ -257,3 +273,5 @@ backdrop=function(t){
   if(boss?.action?.kind==='stomp')circle(boss.action.x,boss.action.y,70,'#192e3a66');
   if(boss&&region===2&&boss.blow>0)text('吹氣！',boss.x-30,boss.y-70,20);
 };
+
+function northFireworks(){for(let i=0;i<5;i++){const target={x:i===4?B.r+180:rand(90,1190),y:rand(230,580)},wait=1.2+i*.25,origin={x:boss.x,y:Math.max(B.t+15,boss.y-60)};shoot(origin.x,origin.y,0,0,1,{vx:(target.x-origin.x)/wait,vy:(target.y-origin.y)/wait,life:wait,visualOnly:true,firework:true,r:4});if(target.x<B.r)warning(target.x,target.y,48,wait);}}
