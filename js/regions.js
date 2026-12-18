@@ -76,7 +76,7 @@ dash=function(extra=false){
   let dy=Number(!!keys[binding.down])-Number(!!keys[binding.up]);
   if(!dx&&!dy){dx=player.face.x;dy=player.face.y;}
   const target=northDashTarget(player,dx,dy);if(!target)return;
-  player.x=target.x;player.y=target.y;player.immune=Math.max(.3,player.immune);
+  player.x=target.x;player.y=target.y;player.still=0;player.immune=Math.max(.3,player.immune);
   player[field]=Math.max(1,10-(has(7)?2:0)-(extra&&has(13)?3:0));SOUND.play(1000);
 };
 function northAimKite(e){
@@ -138,8 +138,8 @@ function regionEnemies(dt){
       if(e.t<=0&&!e.crash&&!sweeping){e.t=3;
         if(e.kind==='veteran'){
           const p=platforms.find(p=>!p.disabled&&dist(p,player)<p.r);
-          if(p&&northCanDisablePlatform(p)&&!enemies.some(other=>other.crash)){
-            e.crash={p,t:1.5};e.t=99;
+          if(n<=110&&p&&northCanDisablePlatform(p)&&!enemies.some(other=>other.crash)){
+            e.crash={p,t:1.5,from:{x:e.x,y:e.y}};e.t=99;
           }else e.t=.7;
         }else if(e.phase++%2)northSweep(e);else fireAt(e,190);
       }
@@ -147,10 +147,10 @@ function regionEnemies(dt){
       if(dist(e,player)>170){const n=dist(e,player);e.x+=(player.x-e.x)/n*45*dt;e.y+=(player.y-e.y)/n*45*dt;}
       if(e.t<=0){e.t=2.6;fireAt(e,170,{garbage:true,northGarbageTTL:.9,r:8});}
     }
-    if(e.crash){e.crash.t-=dt;if(e.crash.t<=0){const p=e.crash.p;
+    if(e.crash){e.crash.t-=dt;if(e.crash.t<=.3&&e.crash.from){const f=clamp(1-e.crash.t/.3,0,1);e.x=e.crash.from.x+(e.crash.p.x-e.crash.from.x)*f;e.y=e.crash.from.y+(e.crash.p.y-e.crash.from.y)*f;}if(e.crash.t<=0){const p=e.crash.p;
       // Re-check at impact; simultaneous removals can never split the graph.
       if(northCanDisablePlatform(p)){p.disabled=10;
-        if(dist(p,player)<p.r){hurt();const safe=platforms.filter(q=>!q.disabled).sort((a,b)=>dist(a,player)-dist(b,player))[0];player.x=safe.x;player.y=safe.y;}
+        if(dist(p,player)<p.r){hurt();const safe=platforms.filter(q=>!q.disabled).sort((a,b)=>dist(a,player)-dist(b,player))[0];player.x=safe.x;player.y=safe.y;player.still=0;}
       }e.hp=0;e.noDrop=true;e.crash=null;
     }}
   }
@@ -233,7 +233,7 @@ update=function(dt){
     environment=clamp(oldEnv+dt*(dry?-.2:1/(12+(has(6)?1:0))),0,1);
   }
   if(region===2){const p=platforms.find(p=>p.disabled&&dist(p,player)<p.r);
-    if(p){const safe=platforms.filter(q=>!q.disabled).sort((a,b)=>dist(a,player)-dist(b,player))[0];player.x=safe.x;player.y=safe.y;}
+    if(p){const safe=platforms.filter(q=>!q.disabled).sort((a,b)=>dist(a,player)-dist(b,player))[0];player.x=safe.x;player.y=safe.y;player.still=0;}
   }
 };
 backdrop=function(t){

@@ -56,6 +56,33 @@ async function main(){
  await viewport(1280,720);await navigate(origin+'/?debug=1');await until("state==='menu'&&!document.querySelector('#debug').hidden");
  await test('every region and boss updates and renders in actual Chromium',async()=>{const captures=[];for(let r=0;r<10;r++){for(const fight of [false,true]){if(fight&&r===6)continue;await evaluate(`start('story');region=${r};wave=${fight?'D.regions[region][3]':'0'};enter();presentationSkip();document.querySelector('#panel button').click();invincible=true;`);await delay(220);await evaluate(`for(let i=0;i<100;i++)if(state==='play')update(.05);render(performance.now()/1000)`);assert(await evaluate('Number.isFinite(player.x)&&Number.isFinite(player.y)'));const file=`region-${r+1}-${fight?'boss':'road'}`;await screenshot(file);captures.push({region:r,boss:fight,...await evaluate('({state,clock,enemies:enemies.length,shots:shots.length})')});}}return captures;});
  await test('upgrade cards fit a small viewport and selections advance',async()=>{await viewport(640,360);await evaluate(`start('story');presentationSkip();state='play';complete();`);await delay(80);const metrics=await evaluate(`(()=>{const p=document.querySelector('#panel'),buttons=[...p.querySelectorAll('.cards button')],pr=p.getBoundingClientRect();return{overflow:p.scrollWidth>p.clientWidth+1,buttons:buttons.map(b=>{const r=b.getBoundingClientRect();return{top:r.top,bottom:r.bottom,left:r.left,right:r.right};}),top:pr.top,bottom:pr.bottom};})()`);assert(!metrics.overflow,'cards overflow horizontally');assert(metrics.buttons.every(b=>b.top>=metrics.top&&b.bottom<=metrics.bottom),'cards clipped vertically');await screenshot('05-cards-small');await evaluate(`document.querySelector('.cards button:not(:disabled)').click()`);assert.equal(await evaluate('state'),'transition');return metrics;});
+ if(process.argv.includes('--campaign')){
+  await viewport(1280,720);await evaluate(fs.readFileSync(path.join(__dirname,'campaign-controller.js'),'utf8'));
+  // One clock owns the accelerated test. Keep normal gameplay physics at 50 ms
+  // per step; suspend native RAF so CDP turnaround cannot add random extra steps.
+  await evaluate('window.campaignSavedRAF=requestAnimationFrame;window.requestAnimationFrame=()=>0;');await delay(100);
+  await test('normal-damage story completes through movement, combat and real upgrade callbacks',async()=>{
+   await evaluate(`Math.random=(()=>{let seed=73129;return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};})();SOUND.master=0;CAMPAIGN.begin('story',1,false);`);
+   let progress;
+   for(let chunk=0;chunk<1000;chunk++){progress=await evaluate('CAMPAIGN.tick(500)');if(progress.finished||progress.failure)break;if(chunk%20===0)console.log('NORMAL STORY '+progress.total+' stages');}
+   const result=await evaluate('CAMPAIGN.result');assert(result.finished,JSON.stringify({failure:result.failure,stages:result.stages.length,stalled:result.stalled}));assert.equal(result.total,33);assert.equal(result.invincible,false);assert(result.hp>0);assert.equal(result.weapon,0);
+   await evaluate('for(let i=0;i<150;i++)presentationStep(.05);render(presentation.time);');await screenshot('09-normal-damage-story-ending');return result;
+  });
+  for(const [mode,loops]of [['story',1],['endless',3]])await test(mode+' diagnostic campaign uses actual attacks and automatic wave conditions',async()=>{
+   await evaluate(`Math.random=(()=>{let seed=73129;return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};})();SOUND.master=0;CAMPAIGN.begin('${mode}',${loops},true)`);
+   let progress;
+   for(let chunk=0;chunk<1000;chunk++){progress=await evaluate('CAMPAIGN.tick(500)');if(progress.finished||progress.failure)break;if(chunk%20===0)console.log('CAMPAIGN '+mode+' '+progress.total+' stages');}
+   const result=await evaluate('CAMPAIGN.result');assert(result.finished,JSON.stringify(result));assert.equal(result.total,33*loops);assert.equal(result.weapon,0);assert(result.attacks>100);
+   for(const stage of result.stages)if(stage.total%33===0)assert.equal(stage.region,0);
+   assert(result.peak.enemies<100&&result.peak.shots<500&&result.peak.effects<200,'unbounded combat objects');
+   if(mode==='story'){await evaluate(`for(let i=0;i<150;i++)presentationStep(.05);render(presentation.time);`);assert.equal(await evaluate('state'),'win');await screenshot('07-story-diagnostic-ending');}
+   else{await evaluate(`const cards=Array.from(panel.querySelector('.cards').children);(cards[0].disabled?cards[2]:cards[0]).click();presentationSkip();document.querySelector('#panel button').click();render(presentation.time);`);assert.equal(await evaluate('region'),0);assert.equal(await evaluate('total'),99);assert.equal(await evaluate('state'),'play');await screenshot('08-endless-diagnostic-loop');}
+   return result;
+  });
+  await evaluate('window.requestAnimationFrame=window.campaignSavedRAF;requestAnimationFrame(frame);');
+  report.limitations.push('Normal-damage story uses an automated controller and fixed 50 ms updates with seed 73129. It chooses offered buffs/skills; it is not a no-upgrade run or a human difficulty review.');
+  report.limitations.push('Diagnostic campaigns use invincibility and fixed time steps; they validate progression and object bounds, not normal-difficulty completion.');
+ }
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{

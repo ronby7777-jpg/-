@@ -42,7 +42,7 @@ function routeAdvance(){
  progress=24*route.distance/route.length;
 }
 const worldEnter=enter;
-enter=function(){world.solids=[];world.route=null;world.foodTime=10;world.navigation.clear();worldEnter();
+enter=function(){world.solids=[];world.route=null;world.foodTime=10;world.navigation.clear();worldEnter();Object.assign(player,{slip:0,wet:0,still:0});if(region!==6)player.water=0;
  if(region===3&&!boss)world.solids=[{x:794,y:180,w:24,h:120,height:1},{x:794,y:400,w:446,h:22,height:1}];
  if(!boss&&WORLD.routeLengths[region]){
   const length=WORLD.routeLengths[region];world.route={length,distance:0,offset:0,maxOffset:length-(WORLD.finishX-WORLD.startX)};

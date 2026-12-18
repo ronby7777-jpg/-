@@ -1,16 +1,17 @@
 'use strict';
 // Page audio only: no system volume or device settings are changed.
-window.SOUND={ctx:null,master:.4,effects:.6,music:.2,voices:null,voiceToken:0,
+window.SOUND={ctx:null,master:.4,effects:.6,music:.2,voices:null,voiceToken:0,activeTones:0,maxTones:96,
  init(){try{const Constructor=window.AudioContext||window.webkitAudioContext;if(!Constructor)return false;
   if(!this.ctx){this.ctx=new Constructor();this.masterBus=this.ctx.createGain();this.effectsBus=this.ctx.createGain();this.musicBus=this.ctx.createGain();this.effectsBus.connect(this.masterBus);this.musicBus.connect(this.masterBus);this.masterBus.connect(this.ctx.destination);this.syncVolume();}
   this.ctx.resume()?.catch(()=>{});return true;
  }catch{return false;}},
  syncVolume(){for(const k of ['master','effects','music'])if(this[k+'Bus'])this[k+'Bus'].gain.value=this[k];if(this.voices)this.voices.volume=this.master*this.effects;if(!this.master||!this.effects)this.stopVoice();},
  tone(f=440,d=.08,{wave='square',gain=.12,end=f,delay=0,bus='effects'}={}){
-  if(!this.ctx)return;const t=this.ctx.currentTime+delay,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  if(!this.ctx||!this.master||!this[bus]||this.activeTones>=this.maxTones)return;
+  this.activeTones++;const t=this.ctx.currentTime+delay,o=this.ctx.createOscillator(),g=this.ctx.createGain();
   o.type=wave;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(1,end),t+d);
   g.gain.setValueAtTime(gain,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(g);g.connect(this[bus+'Bus']);o.onended=()=>{o.disconnect();g.disconnect();};o.start(t);o.stop(t+d+.01);
+  o.connect(g);g.connect(this[bus+'Bus']);let released=false;o.onended=()=>{if(released)return;released=true;this.activeTones=Math.max(0,this.activeTones-1);o.disconnect();g.disconnect();};o.start(t);o.stop(t+d+.01);
  },
  play(f=440,d=.08){this.tone(f,d);},
  warn(){if(this.ctx&&this.ctx.currentTime>=(this.warningAt??-Infinity)){this.warningAt=this.ctx.currentTime+.35;this.cue('warning');}},

@@ -1,8 +1,8 @@
 # 島嶼迴圈：台灣環島 Roguelike
 
-純前端像素動作遊戲，包含十個地區、故事與無盡模式。目前為 **0.5 開發版**，尚未通過原規格的全部實玩驗收。差異與剩餘工作見 [PROGRESS.md](PROGRESS.md)。
+純前端像素動作遊戲，包含十個地區、故事與無盡模式。目前為 **0.6 開發版**，尚未通過原規格的全部實玩驗收。差異與剩餘工作見 [PROGRESS.md](PROGRESS.md)。
 
-本版修正縮放比例、海嘯避難時間與暈眩蓄力，補上高雄四側翻越及符合判定的武器特效。已在真正的無視窗 Chrome 測試第一波一般戰鬥、十地區及九 Boss 繪製、設定與縮放。
+本版修正新竹撞台反制時機、閃現／冷泡茶與換場狀態，限制音源累積。已在真正的無視窗 Chrome 完成一個固定種子的正常受傷故事流程，以及無敵診斷的三輪無盡流程。
 
 ## 開始遊玩
 
@@ -12,9 +12,11 @@ WASD 移動；空白鍵攻擊／確定；左 Shift 技能；E 閃現；ESC 暫�
 
 ## 測試與開發
 
-`node tests/run.cjs` 執行 67 項機制測試，不需要安裝套件；有 npm 的環境也可用 npm test。這部分使用 Node 模擬 DOM／Canvas／音訊 API。
+`node tests/run.cjs` 執行 75 項機制測試，不需要安裝套件；有 npm 的環境也可用 npm test。這部分使用 Node 模擬 DOM／Canvas／音訊 API。
 
-`node tests/browser.cjs` 執行 8 組真正的 Chromium 整合測試，包含鍵盤操作通過基隆第一波。需要已安裝 Chrome／Edge／Chromium 與 Node.js 24；若未自動找到瀏覽器，設定 `CHROME_BIN` 為執行檔路徑。測試以獨立無視窗程序執行，不操作桌面滑鼠，並以靜音方式檢查音訊啟動。截圖與報告產生於 `.test-artifacts/`（不提交至 Git），摘要證據見 [tests/evidence/browser-v05.json](tests/evidence/browser-v05.json)。這些檢查仍不等同全遊戲實戰通關或音效聽感驗收。測試紀錄見 [TEST-RESULTS.md](TEST-RESULTS.md)。
+`node tests/browser.cjs` 執行 8 組 Chromium 整合測試，包含真正鍵盤操作通過基隆第一波。加上 `--campaign` 執行共 11 組，另驗證正常受傷故事通關，以及無敵診斷故事與三輪無盡；完整流程使用固定種子與每步 50 ms 的自動控制器，會選取當次提供的增益／技能，不代表無強化或人工難度驗收。`node tests/campaign.cjs` 可只執行 Node 模擬環境的無敵流程診斷。
+
+瀏覽器測試需要 Chrome／Edge／Chromium 與 Node.js 24；若未自動找到瀏覽器，設定 `CHROME_BIN` 為執行檔路徑。使用獨立無視窗、靜音程序，不操作桌面滑鼠。截圖與報告產生於 `.test-artifacts/`（不提交至 Git），證據見 [browser-v06.json](tests/evidence/browser-v06.json)，方法與限制見 [TEST-RESULTS.md](TEST-RESULTS.md)。
 
 網址加上 `?debug=1` 顯示地區、波次、Boss、裝備、補血、無敵等工具；正常模式不顯示。
 

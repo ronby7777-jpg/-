@@ -1,11 +1,13 @@
 {
   "name": "island-loop",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "description": "Taiwan roguelike in development",
   "scripts": {
     "start": "node serve.cjs",
     "test": "node tests/run.cjs",
-    "test:browser": "node tests/browser.cjs"
+    "test:browser": "node tests/browser.cjs",
+    "test:campaign": "node tests/browser.cjs --campaign",
+    "test:flow": "node tests/campaign.cjs"
   }
 }
