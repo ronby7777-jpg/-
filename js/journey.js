@@ -10,7 +10,7 @@ function angleTo(a,b){return Math.atan2(b.y-a.y,b.x-a.x)}
 function advance(e,target,speed,dt){const n=dist(e,target)||1;e.x=clamp(e.x+(target.x-e.x)/n*speed*dt,60,1220);e.y=clamp(e.y+(target.y-e.y)/n*speed*dt,200,605)}
 function enemyDamage(source){return source===boss&&region===4&&boss.hot>0?4:2}
 function aimBurst(e,count,spread,speed=240){const a=angleTo(e,player);for(let i=0;i<count;i++){const b=a+(count===1?0:(i/(count-1)-.5)*spread);shoot(e.x,e.y,Math.cos(b),Math.sin(b),1,{vx:Math.cos(b)*speed,vy:Math.sin(b)*speed,damage:enemyDamage(e.owner||e)})}}
-function telegraph(shape,delay,onHit,life=.22){journey.effects.push({...shape,wait:delay,life,onHit,done:false})}
+function telegraph(shape,delay,onHit,life=.22){if(delay>0)SOUND.warn();journey.effects.push(Object.assign(shape,{wait:delay,life,onHit,done:false}))}
 function insideShape(p,s,pad=0){
  if(s.shape==='sector'){let a=Math.atan2(p.y-s.y,p.x-s.x)-s.angle;a=Math.atan2(Math.sin(a),Math.cos(a));return dist(p,s)<=s.r+pad&&Math.abs(a)<=s.arc/2}
  if(s.shape==='line'){const dx=s.ex-s.x,dy=s.ey-s.y,n=dx*dx+dy*dy;const t=clamp(((p.x-s.x)*dx+(p.y-s.y)*dy)/(n||1),0,1);return Math.hypot(p.x-s.x-dx*t,p.y-s.y-dy*t)<=s.width/2+pad}
@@ -41,7 +41,7 @@ shoot=function(x,y,dx,dy,team=0,opts={}){earlierShoot(x,y,dx,dy,team,{height:ele
 damage=function(e,n=1,kind='melee'){if(region===6)return;if(e.neutral){if(has(2)||e.hp<=0)return;e.hp=0;const count=Math.floor(rand(5,9));for(let i=0;i<count;i++)enemy();return}earlierDamage(e.owner||e,n*(journey.chili>0?1.5:1),kind)};
 skill=function(){if(player.skill===1&&region===3&&player.skillcd<=0){enemies=enemies.filter(e=>!e.kind?.startsWith('police'));player.skill=-1;return}earlierSkill()};
 
-function southernEnemies(dt){for(const e of enemies){if(e.hp<=0||e.stun>0)continue;e.t-=dt;
+function southernEnemies(dt){for(const e of enemies){if(e.hp<=0||e.stun>0||e.queueTime>0)continue;e.t-=dt;
  switch(e.kind){
  case 'police-gun':if(dist(e,player)>220)advance(e,player,65,dt);if(e.t<=0){aimBurst(e,1,0);e.t=2}break;
  case 'police-baton':advance(e,player,80,dt);if(e.t<=0&&dist(e,player)<95){slash(e,75,Math.PI*.75);e.t=1.8}break;
@@ -117,10 +117,10 @@ bossAction=function(dt){if(!boss||region<3)return earlierBoss(dt);if(region===5)
 function createCannons(){journey.cannons=[];for(let side=0;side<4;side++)for(let i=0;i<4;i++){const x=side<2?200+i*280:side===2?55:1225,y=side<2?(side===0?195:610):250+i*100;journey.cannons.push({x,y,side,inner:i===1||i===2,t:1+(side*4+i)*.32,rounds:3,age:0,exit:0})}}
 function cannonSafeSpot(proposed){const threats=journey.effects.filter(h=>!h.done&&h.wait<2.5);for(let y=240;y<600;y+=60)for(let x=100;x<1220;x+=60){const p={x,y};if(dist(p,player)>260)continue;if(!insideShape(p,proposed,24)&&!threats.some(s=>insideShape(p,s,24)))return p}return null}
 function updateEffects(dt){for(const h of journey.effects){h.wait-=dt;if(h.wait<=0){if(!h.done){h.done=true;h.onHit()}h.life-=dt}}journey.effects=journey.effects.filter(h=>h.life>0);for(const b of journey.burn){b.t-=dt;if(b.t<=0){hurt(1,true);b.done=true}}journey.burn=journey.burn.filter(b=>!b.done);
- for(const c of journey.cannons){c.age+=dt;c.t-=dt;if(c.rounds&&c.t<=0){const x=c.inner?player.x:rand(90,1190),y=c.inner?player.y:rand(230,580);const proposed={shape:'circle',x,y,r:40};if(!cannonSafeSpot(proposed)){c.t=.3;continue}c.rounds--;c.t=3.8;blast(x,y,40,1.8)}if(!c.rounds){c.exit+=dt}}journey.cannons=journey.cannons.filter(c=>c.exit<2.5);
+ for(const c of journey.cannons){c.age+=dt;c.recoil=Math.max(0,(c.recoil||0)-dt);c.t-=dt;if(c.rounds&&c.t<=0){const x=c.inner?player.x:rand(90,1190),y=c.inner?player.y:rand(230,580);const proposed={shape:'circle',x,y,r:40};if(!cannonSafeSpot(proposed)){c.t=.3;continue}c.rounds--;c.t=3.8;c.targetX=x;c.targetY=y;c.recoil=.22;SOUND.cue('cannon');blast(x,y,40,1.8)}if(!c.rounds){c.exit+=dt}}journey.cannons=journey.cannons.filter(c=>c.exit<2.5);
 }
 update=function(dt){if(state!=='play')return;journey.elapsed+=dt;journey.chili=Math.max(0,journey.chili-dt);player.speedScale=journey.chili?1.2:1;
- if(region===6){if(journey.syrup.some(s=>dist(s,player)<s.r))player.speedScale=.3;progress=0;for(const c of journey.clouds){c.x+=dt*16;if(c.x>1360)c.x=-100}}
+ if(region===6){if(journey.syrup.some(s=>dist(s,player)<s.r))player.speedScale=.3;progress=0;for(const c of journey.clouds){c.x+=dt*16;if(c.x>WORLD.startX+WORLD.routeLengths[6]+120-(world.route?.offset||0))c.x=-100-(world.route?.offset||0)}}
  const startX=player.x;const oldEnvironment=environment;
  if(region>=3)southernEnemies(dt);
  if(region===3){for(const cat of journey.cats){cat.x+=dt*45;cat.t-=dt;if(cat.x>1250)cat.hp=0}journey.cats=journey.cats.filter(c=>c.hp>0);
@@ -131,17 +131,17 @@ update=function(dt){if(state!=='play')return;journey.elapsed+=dt;journey.chili=M
  earlierUpdate(dt);if(state!=='play')return;
  updateEffects(dt);if(state!=='play')return;
  if(region===4&&!boss&&Math.floor((journey.elapsed-dt)/9)!==Math.floor(journey.elapsed/9))foods.push({x:rand(100,1180),y:rand(230,580),life:12,sauce:true});
- if(region===6){journey.travel+=Math.max(0,player.x-startX);if(player.x>1170){player.x=80;journey.travel+=70}progress=24*Math.min(1,journey.travel/2400);const cloud=journey.clouds.some(c=>dist(c,player)<c.r);environment=cloud&&!player.wet?oldEnvironment+dt:0;if(environment>=4+(has(6)?1:0)){hurt();environment=0}if(journey.travel>=2400)complete()}
+ if(region===6){routeAdvance();progress=24*Math.min(1,journey.travel/2400);const cloud=journey.clouds.some(c=>dist(c,player)<c.r);environment=cloud&&!player.wet?oldEnvironment+dt:0;if(environment>=4+(has(6)?1:0)){hurt();environment=0}if(journey.travel>=2400)complete()}
 };
 
 function drawShape(s,color){ctx.fillStyle=color;ctx.strokeStyle=color;if(s.shape==='rect')rect(s.x,s.y,s.w,s.h,color);else if(s.shape==='sector'){ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.arc(s.x,s.y,s.r,s.angle-s.arc/2,s.angle+s.arc/2);ctx.closePath();ctx.fill()}else if(s.shape==='line'){ctx.lineWidth=s.width;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.ex,s.ey);ctx.stroke();ctx.lineWidth=1}else circle(s.x,s.y,s.r,color)}
 backdrop=function(t){earlierBackdrop(t);
- if(region===3){if(boss){for(const path of [TRAIN_OUTER,TRAIN_INNER]){for(const width of [12,4]){ctx.strokeStyle=width===12?'#c4b591':'#384b49';ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(path[0].x,path[0].y);for(const p of path.slice(1))ctx.lineTo(p.x,p.y);ctx.stroke()}}ctx.lineWidth=1;for(const p of journey.trainCars){rect(p.x-25,p.y-20,50,40,'#52616b');circle(p.x-13,p.y+18,6,'#25313a');circle(p.x+13,p.y+18,6,'#25313a')}}else{rect(800,180,440,240,'#9b9b79');for(let i=0;i<8;i++)rect(760+i*7,360+i*7,40,4,'#d3c2a0');text('坡道 ↑ 高地',830,400,16)}for(const c of journey.cats){rect(c.x-14,c.y-9,28,18,'#d4b57f');rect(c.x-9,c.y-6,4,4,'#4c443c');rect(c.x+5,c.y-2,4,4,'#4c443c');text('石虎',c.x-15,c.y-20,13)}}
+ if(region===3){if(boss){for(const path of [TRAIN_OUTER,TRAIN_INNER]){for(const width of [12,4]){ctx.strokeStyle=width===12?'#c4b591':'#384b49';ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(path[0].x,path[0].y);for(const p of path.slice(1))ctx.lineTo(p.x,p.y);ctx.stroke()}}ctx.lineWidth=1;for(const p of journey.trainCars){rect(p.x-25,p.y-20,50,40,'#52616b');circle(p.x-13,p.y+18,6,'#25313a');circle(p.x+13,p.y+18,6,'#25313a')}}for(const c of journey.cats){rect(c.x-14,c.y-9,28,18,'#d4b57f');rect(c.x-9,c.y-6,4,4,'#4c443c');rect(c.x+5,c.y-2,4,4,'#4c443c');text('石虎',c.x-15,c.y-20,13)}}
  if(region===5&&!boss){rect(40,350,1200,80,'#9b8870');text('阿里山山徑 · 第 '+(wave+1)+' 段',470,230,20)}
  if(region===6){for(const s of journey.syrup)circle(s.x,s.y,s.r,'#ab795b99');for(const c of journey.clouds)circle(c.x,c.y,c.r,'#fff2ea70');text('向右前進 · 水瓶可喝兩次',440,230,19)}
  ctx.save();ctx.beginPath();ctx.rect(B.l,B.t,B.r-B.l,B.b-B.t);ctx.clip();for(const h of journey.effects){drawShape(h,h.wait>0?'#ffd17a66':'#f77d5cbb');if(h.wait>0)text(h.label||'!',h.x,h.y,18)}ctx.restore();
  const cloud=journey.sunset;if(cloud){rect(40,180,1200,445,cloud.warn>0?'#e8eee74a':'#e8eee7aa');for(const z of cloud.zones){circle(z.x,z.y,z.r,'#31586dd9');text('安全區',z.x-28,z.y+5,17,'#fff2c4')}text(cloud.warn>0?'雲海即將覆蓋':'跟隨安全區移動',500,225,20)}
- for(const c of journey.cannons){const offset=c.age<1?(1-c.age)*70:c.exit>1.5?(c.exit-1.5)*70:0;const x=c.x+(c.side===2?-offset:c.side===3?offset:0),y=c.y+(c.side===0?-offset:c.side===1?offset:0);circle(x,y,17,'#6e8177');rect(x-5,y-25,10,24,'#253f48');text(String(c.rounds),x-4,y+6,13)}
+ for(const c of journey.cannons)drawCannon(c);
 };
 render=function(t){earlierRender(t);if(!player||state==='menu'||state==='settings'||state==='bind')return;for(const e of enemies){if(e.kind==='mosquito'){rect(e.x-14,e.y-16,28,3,'#d9e1d0');rect(e.x-2,e.y-20,4,22,'#403c4b')}if(e.kind==='turkey'){circle(e.x,e.y,17,'#975640');rect(e.x-10,e.y-25,20,12,'#d48057')}if(e.kind==='iron')rect(e.x-18,e.y-23,36,35,'#96acac');if(e.kind==='lotus'){circle(e.x,e.y-15,15,'#af91b1');circle(e.x,e.y-15,5,'#e5d496')}if(e.kind?.includes('lion')){rect(e.x-15,e.y-22,30,24,'#a7a58c');rect(e.x-10,e.y-18,5,5,'#273a40');rect(e.x+5,e.y-18,5,5,'#273a40')}}
  if(boss&&region===4){if(boss.hot)text('東泉加持 '+Math.ceil(boss.hot)+'s',boss.x-55,boss.y-90,17,'#ffb39b');if(boss.grin)text('哈！',boss.x-18,boss.y-68,20);if(boss.actionLock>1)text('哈哈哈',boss.x-35,boss.y-68,18)}if(boss&&region===7){rect(boss.x-25,boss.y-55,50,9,'#18262c');if(boss.escape)text('翻越 →',boss.escape.x-25,boss.escape.y-65,18)}if(boss&&region===9&&boss.boost)text('高粱 '+Math.ceil(boss.boost)+'s',boss.x-40,boss.y-90,17);if(journey.chili)text('東泉：速度 +20% 傷害 +50%',30,140,17);for(const f of foods)if(f.sauce){rect(f.x-8,f.y-14,16,28,'#bc4d3d');text('辣',f.x-8,f.y+5,15)}

@@ -20,6 +20,7 @@ function safeDrop(x,y,extra={}) {
 }
 function explodeShot(s) {
  if(s.exploded)return;s.exploded=true;s.life=0;
+ if(s.team){if(dist(player,s)<=92)hurt(s.damage||2);warning(s.x,s.y,80,0,{applied:true});return;}
  const hit=new Set();
  for(const e of combatTargets()){const owner=targetOwner(e);if(!hit.has(owner)&&dist(e,s)<=80+(e.r||0)){hit.add(owner);damage(e,s.power||1,'area')}}
  warning(s.x,s.y,80,0,{friendly:true,applied:true});
@@ -28,27 +29,37 @@ function updateProjectiles(dt) {
  for(const s of shots){
   if(s.life<=0)continue;
   if(s.delay>0){s.delay-=dt;continue}
-  const ax=s.x,ay=s.y;s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;
+  const ax=s.x,ay=s.y;s.life-=dt;
+  const speed=Math.hypot(s.vx,s.vy),travel=s.explosive?Math.min(speed*dt,Math.max(0,260-(s.distance||0))):speed*dt;
+  s.x+=s.vx/(speed||1)*travel;s.y+=s.vy/(speed||1)*travel;
+  let boundaryX=false,boundaryY=false;
+  if(!s.car){const dx=s.x-ax,dy=s.y-ay;
+   const tx=dx>0?(B.r-ax)/dx:dx<0?(B.l-ax)/dx:Infinity,ty=dy>0?(B.b-ay)/dy:dy<0?(B.t-ay)/dy:Infinity;
+   const ratio=Math.max(0,Math.min(1,tx,ty));if(ratio<1){boundaryX=tx<=ty;boundaryY=ty<=tx;s.x=ax+dx*ratio;s.y=ay+dy*ratio;}
+  }
+  const wall=s.car?null:traceWorld(ax,ay,s.x,s.y,s.r||5,s.height||0);
+  if(wall?.blocked){s.x=wall.x;s.y=wall.y;}
   const distance=Math.hypot(s.x-ax,s.y-ay);s.distance=(s.distance||0)+distance;s.northDistance=(s.northDistance||0)+distance;
   if(region===2&&typeof northWindAt==='function'&&s.northDistance>55)s.vx+=northWindAt(clock)*100*dt;
-  if(region===3&&typeof elevation==='function'&&(s.height||0)<elevation(s.x,s.y)){if(s.explosive)explodeShot(s);else s.life=0;continue}
-  if(s.explosive&&(s.distance>=260||s.life<=0)){explodeShot(s);continue}
-  const outside=s.x<B.l||s.x>B.r||s.y<B.t||s.y>B.b;
-  if(outside&&!s.car){
-   if(s.explosive){s.x=clamp(s.x,B.l,B.r);s.y=clamp(s.y,B.t,B.b);explodeShot(s);continue}
-   if(s.bounce>0){if(s.x<B.l||s.x>B.r)s.vx*=-1;if(s.y<B.t||s.y>B.b)s.vy*=-1;s.x=clamp(s.x,B.l,B.r);s.y=clamp(s.y,B.t,B.b);s.bounce--}
-   else{s.life=0;continue}
-  }
+  const levelTarget=e=>s.explosive||(s.height||0)+.001>=elevation(e.x,e.y);
   if(s.team){
    const radius=(s.r||5)+12;
-   if(segmentDistance(player.x,player.y,ax,ay,s.x,s.y)<radius){hurt(s.damage||2);if(!s.car)s.life=0}
-   continue;
-  }
-  const candidates=combatTargets().filter(e=>!s.hit.has(targetOwner(e))&&segmentDistance(e.x,e.y,ax,ay,s.x,s.y)<(s.r||5)+(e.r||14)).sort((a,b)=>Math.hypot(a.x-ax,a.y-ay)-Math.hypot(b.x-ax,b.y-ay));
+   if(levelTarget(player)&&segmentDistance(player.x,player.y,ax,ay,s.x,s.y)<radius){if(s.explosive)explodeShot(s);else hurt(s.damage||2);if(!s.car)s.life=0}
+  }else{
+  const candidates=combatTargets().filter(e=>levelTarget(e)&&!s.hit.has(targetOwner(e))&&segmentDistance(e.x,e.y,ax,ay,s.x,s.y)<(s.r||5)+(e.r||14)).sort((a,b)=>Math.hypot(a.x-ax,a.y-ay)-Math.hypot(b.x-ax,b.y-ay));
   for(const e of candidates){
    if(s.explosive){s.x=e.x;s.y=e.y;explodeShot(s);break}
    s.hit.add(targetOwner(e));damage(e,s.power||1,'projectile');
    if(!s.pierce){s.life=0;break}
+  }
+  }
+  if(s.exploded)continue;
+  if(wall?.blocked||boundaryX||boundaryY||s.life<=0||s.explosive&&s.distance>=259.99){
+   if(s.explosive){explodeShot(s);continue;}
+   if(s.life>0&&s.bounce>0&&!wall?.heightBlocked){
+    const nx=wall?.blocked?wall.normalX:boundaryX,ny=wall?.blocked?wall.normalY:boundaryY;
+    if(nx||!ny)s.vx*=-1;if(ny)s.vy*=-1;s.bounce--;
+   }else s.life=0;
   }
  }
 }

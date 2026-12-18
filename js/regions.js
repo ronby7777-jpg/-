@@ -113,7 +113,7 @@ function northUpdateSweeps(dt){
   }regional.sweeps=regional.sweeps.filter(s=>s.life>0);
 }
 function regionEnemies(dt){
-  for(const e of enemies){if(e.hp<=0||e.stun>0)continue;
+  for(const e of enemies){if(e.hp<=0||e.stun>0||e.queueTime>0)continue;
     if(e.kind==='garbage'){e.expires-=dt;if(e.expires<=0)e.hp=0;
       if(dist(e,player)<e.r+12)hurt();continue;
     }
@@ -226,8 +226,7 @@ update=function(dt){
   northUpdateProjectiles(dt);
   if(region===1&&!boss){progress=0;northTraffic(dt);}
   baseUpdate(dt);if(state!=='play')return;
-  if(region===1&&!boss){regional.travel+=Math.max(0,player.x-beforeX);
-    if(player.x>1170){player.x=80;regional.travel+=70;}
+  if(region===1&&!boss){routeAdvance();
     progress=24*Math.min(1,regional.travel/2600);if(regional.travel>=2600){complete();return;}
   }
   if(region===0&&boss){const dry=regional.dryers.some(d=>dist(d,player)<95);

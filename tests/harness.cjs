@@ -21,12 +21,12 @@ module.exports=function harness(options={}) {
  const canvas=new Element('canvas'),panel=new Element(),debug=new Element();debug.id='debug';
  document={activeElement:null,hidden:false,querySelector:s=>s==='canvas'||s==='#game'?canvas:s==='#panel'?panel:debug,createElement:t=>new Element(t),addEventListener:(k,f)=>listeners[k]=f};
  const math=Object.create(Math);let seed=options.seed||1234567;math.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
- const data=new Map();
+ const data=options.storage||new Map();
  const box={console,Math:math,Set,URLSearchParams,location:{search:options.debug?'?debug=1':''},document,localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},requestAnimationFrame(){},addEventListener:(k,f)=>listeners[k]=f,Option:function(text,value){this.text=text;this.value=value},performance:{now:()=>0}};
  box.window=box;vm.createContext(box);
- const names=['config','audio','combat','game','regions','journey','music','scenery'];
+ const names=['config','audio','combat','game','regions','journey','music','scenery','world','feedback'];
  if(options.presentation)names.push('presentation');
  for(const name of names)vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',name+'.js'),'utf8'),box,{filename:name+'.js'});
  vm.runInContext('SOUND.init=()=>{};SOUND.play=()=>{};',box);
- return {box,panel,document,listeners,run:code=>vm.runInContext(code,box)};
+ return {box,panel,document,listeners,storage:data,run:code=>vm.runInContext(code,box)};
 };

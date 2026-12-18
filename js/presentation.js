@@ -161,7 +161,7 @@ render=function(time){const dt=presentation.lastTime===null?0:Math.max(0,time-pr
  presentationPreviousRender(time);
  const scene=presentation.scene;
  if(scene?.kind==='ending'&&state==='win'){presentationEnding(scene);return}
- if(scene?.active&&state==='transition'){presentationEntrance(scene);return}
+ if(scene?.active&&state==='transition'){presentationEntrance(scene);drawFeedbackCaption();return}
  if(!player||['settings','bind'].includes(state))return;
  // journey.js adds legacy colour accents; redraw actors to keep one coherent sprite.
  for(const e of enemies)drawPresentationActor(e);
