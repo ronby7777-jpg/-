@@ -6,6 +6,7 @@ const presentationPreviousEnter=enter, presentationPreviousRender=render,
  presentationPreviousDamage=damage;
 
 function presentationDirection(entity) {
+  if(entity.attackLock>0&&Number.isFinite(entity.attackFacing)){const a=entity.attackFacing;return Math.abs(Math.cos(a))>Math.abs(Math.sin(a))?(Math.cos(a)<0?'left':'right'):(Math.sin(a)<0?'up':'down');}
   const f=entity.face || (player ? {x:player.x-entity.x,y:player.y-entity.y} : {x:0,y:1});
   return Math.abs(f.x)>Math.abs(f.y) ? (f.x<0?'left':'right') : (f.y<0?'up':'down');
 }
@@ -42,7 +43,7 @@ function presentationLion(x,y,size=1,dual=false,hit=false) {
 }
 function drawPresentationActor(e,kind=e.kind||'player',atTime=presentation.time) {
   const x=Math.round(e.x),y=Math.round(e.y),direction=presentationDirection(e);
-  const moving=kind==='player'?presentation.wasMoving:!e.stun;
+  const moving=kind==='player'?presentation.wasMoving:!e.stun&&!e.attackLock;
   const stride=moving?Math.round(Math.sin(atTime*10+x*.03)*2):0;
   const hit=e.glow>0;
   if(kind==='player') {presentationHuman(x,y,hit?'#fff0c5':'#7bc3a6',direction,stride,1,'#304e52',true);presentationWeapon(x,y+1,player?.weapon||0,direction,attackFx>0?1-attackFx/.16:0);return}
@@ -59,7 +60,7 @@ function drawPresentationActor(e,kind=e.kind||'player',atTime=presentation.time)
   if(['rifle','shotgun'].includes(kind))presentationWeapon(x,y,5,direction);
   if(['pistol','police-gun'].includes(kind))presentationWeapon(x,y,1,direction);
   if(['machete','dutch'].includes(kind))presentationWeapon(x,y,4,direction);
-  if(kind==='police-baton')presentationWeapon(x,y,3,direction);
+  if(kind==='police-baton')presentationWeapon(x,y,3,direction,e.attackLock>0?(e.attackLock<.22?.7:.2):0);
   if(kind==='grenade')circle(x+15,y,6,'#839263');
   if(kind==='tourist'){rect(x-12,y-27,24,5,'#ddc187');rect(x+11,y-6,7,11,'#c5d6bd')}
   if(kind==='iron'){rect(x-11,y-21,22,12,'#bac7ba');rect(x-7,y-18,14,3,'#466069');rect(x-18,y-7,8,24,'#829c9a');rect(x+10,y-7,8,24,'#829c9a')}
@@ -72,7 +73,7 @@ function presentationBoss(index,e,t=presentation.time,assembly=1) {
   if(index===3){rect(x-39,y-24,78,43,ink||'#354c53');rect(x-18,y-48,38,30,'#60766f');rect(x-11,y-43,23,15,'#c8bc8c');rect(x+24,y-44,10,22,'#3c5058');rect(x-41,y+15,82,8,'#ad7257');for(let i=0;i<3;i++){circle(x-25+i*25,y+23,10,'#293b46');circle(x-25+i*25,y+23,4,'#aebba8')}for(let i=0;i<3;i++)circle(x+28-i*10,y-55-i*14-(t*12)%14,8+i*3,'#dce3d044');return}
   if(index===4){presentationHuman(x,y,ink||'#293b46',presentationDirection(e),Math.round(Math.sin(t*6)*2),2.2,'#1c2d37');rect(x-16,y-37,32,7,'#24353b');rect(x-14,y-9,28,7,'#d1b77a');presentationWeapon(x+16,y+3,3,'right',e.t<.4?.5:0,1.7);if(e.hot>0){rect(x-16,y-26,9,6,'#cd755c');rect(x+7,y-26,9,6,'#cd755c')}return}
   if(index===5){circle(x,y,48,ink||'#f3cd7e');for(let i=0;i<8;i++){const a=i*Math.PI/4+t*.1;rect(x+Math.cos(a)*64-4,y+Math.sin(a)*64-4,8,8,'#f5d78f')}return}
-  if(index===7){presentationHuman(x,y,ink||'#e9e2c4','down',0,2,'#c7ad86');rect(x-16,y-49,32,17,'#dfbd96');rect(x-18,y-36,36,7,'#172a33');rect(x+26,y-60,5,73,'#b99965');rect(x+31,y-60,35,26,'#d0b86f');circle(x+49,y-47,8,'#364e50');return}
+  if(index===7){const p=riverEscapePose(e);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);presentationHuman(0,0,ink||'#e9e2c4','down',0,2,'#c7ad86');rect(-16,-49,32,17,'#dfbd96');rect(-18,-36,36,7,'#172a33');rect(26,-60,5,73,'#b99965');rect(31,-60,35,26,'#d0b86f');circle(49,-47,8,'#364e50');ctx.restore();return}
   if(index===8){for(let i=4;i>=0;i--){const dy=i*22;rect(x-28+Math.sin(t*2+i)*5,y+dy-35,42,26,ink||'#2c4650')}rect(x-48,y-53,62,45,ink||'#2a414c');rect(x-61,y-25,26,15,'#48616b');rect(x-54,y-43,12,6,'#e3c682');rect(x-35,y-67,8,17,'#bcc7b0');rect(x-5,y-68,8,18,'#bcc7b0');rect(x-65,y-16,12,5,'#d7d9bf');return}
   if(index===9){presentationLion(x,y,2,true,!!ink);if(e.boost>0){rect(x+42,y-15,13,29,'#a9baa3');rect(x+45,y-23,7,10,'#dbc99c')}return}
 }
@@ -84,7 +85,7 @@ sprite=function(x,y,color,size=1,face=1) {
   if(entity){drawPresentationActor(entity);return}
   presentationPreviousSprite(x,y,color,size,face);
 };
-damage=function(e,n=1,...args){const hp=e?.hp;presentationPreviousDamage(e,n,...args);if(e&&e.hp<hp)presentation.motes.push({x:e.x,y:e.y,age:0,life:e.hp<=0?.55:.16,death:e.hp<=0})};
+damage=function(e,n=1,...args){const hp=e?.hp;presentationPreviousDamage(e,n,...args);if(e&&e.hp<hp)presentation.motes.push({x:e.x,y:e.y,age:0,life:player.weapon===6&&args[0]==='melee'?.55:e.hp<=0?.55:.16,death:e.hp<=0,money:player.weapon===6&&args[0]==='melee'})};
 
 const presentationCaptions=[
  ['雨港的家門，旅程的起點。','港邊的貨櫃，開始自行組裝……'],
@@ -166,6 +167,6 @@ render=function(time){const dt=presentation.lastTime===null?0:Math.max(0,time-pr
  // journey.js adds legacy colour accents; redraw actors to keep one coherent sprite.
  for(const e of enemies)drawPresentationActor(e);
  if(boss&&[1,2].includes(region))presentationBoss(region,boss);
- for(const p of presentation.motes){const k=p.age/p.life;for(let i=0;i<4;i++){const a=i*Math.PI/2+.3;rect(p.x+Math.cos(a)*(8+k*26),p.y+Math.sin(a)*(8+k*26),p.death?5:3,p.death?5:3,p.death?'#d8c28a':'#f1e8be')}}
+ for(const p of presentation.motes){const k=p.age/p.life;for(let i=0;i<4;i++){const a=i*Math.PI/2+.3;rect(p.x+Math.cos(a)*(8+k*26),p.y+Math.sin(a)*(8+k*26),p.death?5:3,p.death?5:3,p.money?'#efcf6c':p.death?'#d8c28a':'#f1e8be')}}
  if(boss?.defenseTime>0)text(boss.defenseMessage,boss.x-30,boss.y-85,18,'#efda9f');
 };

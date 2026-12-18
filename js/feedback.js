@@ -25,6 +25,22 @@ function cannonPose(c){const offset=c.age<1?(1-c.age)*85:c.exit>1.5?(c.exit-1.5)
  return{x,y,angle:Math.atan2((c.targetY??player.y)-c.y,(c.targetX??player.x)-c.x)};
 }
 function drawCannon(c){const p=cannonPose(c);ctx.save();ctx.translate(p.x,p.y);circle(0,0,17,'#6e8177');circle(-10,9,6,'#293f46');circle(10,9,6,'#293f46');ctx.rotate(p.angle);const recoil=(c.recoil||0)*22;rect(-recoil,-6,32,12,'#253f48');rect(25-recoil,-8,8,16,'#8a9b8c');if(c.recoil>.14)circle(40,0,10,'#ffd68a');ctx.restore();text(String(c.rounds),p.x-4,p.y+25,13);}
+function drawPlayerAttack(){
+ const weapon=player.weapon,r=meleeReach(weapon),angle=Math.atan2(player.face.y,player.face.x);
+ ctx.save();ctx.translate(player.x,player.y);ctx.rotate(angle);
+ if(r){const full=weapon===6;ctx.beginPath();if(!full)ctx.moveTo(0,0);ctx.arc(0,0,r,full?0:-Math.PI/2,full?Math.PI*2:Math.PI/2);ctx.closePath();ctx.fillStyle=full?'#e8c66a25':'#f2e7ba18';ctx.fill();ctx.strokeStyle=full?'#e8c66acc':'#f2e7bacc';ctx.lineWidth=3;ctx.stroke();}
+ else{const reach=weapon===2?36:27;rect(reach,-3,12,6,weapon===2?'#dbb48b':'#fff0a6');rect(reach+8,-6,4,12,'#fff5c4');}
+ ctx.restore();
+}
+function riverEscapePose(e){
+ if(!e.escape)return{x:e.x,y:e.y,angle:0};
+ const a=e.escape,elapsed=a.duration-a.t;
+ const out=[{x:B.l-90,y:a.from.y},{x:B.r+90,y:a.from.y},{x:a.from.x,y:B.t-100},{x:a.from.x,y:B.b+100}][a.side];
+ const incoming=[{x:B.r+90,y:a.y},{x:B.l-90,y:a.y},{x:a.x,y:B.b+100},{x:a.x,y:B.t-100}][a.side];
+ const exiting=elapsed<.75,u=clamp(exiting?elapsed/.65:(elapsed-.85)/.65,0,1),f=u*u*(3-2*u);
+ const from=exiting?a.from:incoming,to=exiting?out:a;
+ return{x:from.x+(to.x-from.x)*f,y:from.y+(to.y-from.y)*f-Math.sin(u*Math.PI)*35,angle:(exiting?-f:1-f)*Math.PI*2};
+}
 const feedbackEnter=enter,feedbackEnemy=enemy,feedbackUpdate=update,feedbackRender=render,feedbackPause=pause,feedbackMenu=menu;
 enter=function(){SOUND.stopVoice();feedback.caption='';feedback.captionTime=0;feedback.turkeyTime=0;feedbackEnter();if(region===3&&wave===0){SOUND.cue('whistle');announce('police');}if(region===5&&boss)SOUND.cue('train');};
 enemy=function(){feedbackEnemy();const e=enemies[enemies.length-1];if(e.kind==='turkey'&&feedback.turkeyTime<=0){feedback.turkeyTime=10;SOUND.cue('turkey');announce('turkey');}};

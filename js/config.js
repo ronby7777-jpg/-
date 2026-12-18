@@ -10,3 +10,4 @@ DATA.weaponDesc=['向前揮擊；消除前方敵彈，無法攔車','每次按�
 DATA.skillDesc=['額外一次閃現，與 E 各自計算冷卻','僅苗栗可用；遣散現有警察後消耗','讓普通敵人與可暈眩 Boss 暈眩 2 秒','致命傷時回復一心並消耗，不需按鍵','清除場上敵方彈幕','被動：移動速度增加 20%','讓敵人往隊列移動 2 秒','向八個方向各發射三顆子彈','向敵人投下四顆消波塊，每顆造成 2 傷害','立即回復一心'];
 DATA.actionNames={up:'向上',down:'向下',left:'向左',right:'向右',attack:'攻擊／確定',skill:'技能',dash:'閃現'};
 DATA.voices={police:{text:'等一下！你沒有提供苗栗國護照！',src:null},turkey:{text:'基隆的雞聽好了，火雞才是真正的主角！',src:null},cry:{text:'你在哭嗎',src:null}};
+DATA.combat={moveSpeed:205,weaponCooldowns:[.32,0,.65,.48,.32,.55,.6,.38],meleeReach:{0:86,3:86,4:52,6:110},attackAnimation:.16,tsunamiMinimumWarning:3,tsunamiRefugeX:220,tsunamiReactionTime:.8};

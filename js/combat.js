@@ -1,11 +1,14 @@
 'use strict';
 
+function playerMoveSpeed(){return Math.max(60,D.combat.moveSpeed*(1+(has(9)?.5:0)-(has(12)?.2:0)+(player.skill===5?.2:0)+(player.speedScale>1?.2:0))*(player.speedScale<1?player.speedScale:1));}
+function meleeReach(weapon=player.weapon){return (D.combat.meleeReach[weapon]||0)*(has(8)?1.5:1);}
+
 // Shared targets keep train cars, neutral animals and normal enemies on one hit path.
 function combatTargets(includeNeutral=true) {
  const targets=[...enemies,...(boss?[boss]:[])];
  if(typeof journeyCombatTargets==='function')targets.push(...journeyCombatTargets());
  if(includeNeutral&&typeof journey!=='undefined')targets.push(...journey.cats.filter(e=>e.hp>0).map(e=>{e.neutral=true;return e}));
- return targets.filter(e=>e.hp>0);
+ return targets.filter(e=>e.hp>0&&!(e===boss&&region===7&&e.escape));
 }
 function targetOwner(target){return target.owner||target}
 function segmentDistance(x,y,ax,ay,bx,by) {

@@ -1,0 +1,415 @@
+{
+  "browser": "Chrome/159.0.8154.59",
+  "tests": [
+    {
+      "name": "real page loads every game module and the main menu",
+      "passed": true,
+      "detail": {
+        "state": "menu"
+      }
+    },
+    {
+      "name": "trusted keyboard movement, attack, pause and resume",
+      "passed": true,
+      "detail": {
+        "x": 714.0665000000015,
+        "audio": "running",
+        "hp": 6
+      }
+    },
+    {
+      "name": "settings change, custom key and volumes survive a real reload",
+      "passed": true,
+      "detail": {
+        "keys": {
+          "up": "KeyW",
+          "down": "KeyS",
+          "left": "KeyA",
+          "right": "KeyD",
+          "attack": "KeyJ",
+          "skill": "ShiftLeft",
+          "dash": "KeyE"
+        },
+        "audio": {
+          "master": 0.65,
+          "effects": 0.6,
+          "music": 0.15
+        }
+      }
+    },
+    {
+      "name": "16:9 canvas and scrollable settings fit desktop viewports",
+      "passed": true,
+      "detail": [
+        {
+          "width": 1280,
+          "height": 720,
+          "horizontalOverflow": false,
+          "headingTop": 28,
+          "panelTop": 0
+        },
+        {
+          "width": 960,
+          "height": 540,
+          "horizontalOverflow": false,
+          "headingTop": 20,
+          "panelTop": 0
+        },
+        {
+          "width": 800,
+          "height": 450,
+          "horizontalOverflow": false,
+          "headingTop": 20,
+          "panelTop": 0
+        },
+        {
+          "width": 640,
+          "height": 360,
+          "horizontalOverflow": false,
+          "headingTop": 20,
+          "panelTop": 0
+        }
+      ]
+    },
+    {
+      "name": "normal first wave clears using only keyboard and the starting umbrella",
+      "passed": true,
+      "detail": {
+        "state": "choice",
+        "total": 1,
+        "hp": 6,
+        "weapon": 0,
+        "invincible": false,
+        "rate": 1,
+        "inputs": 30,
+        "wallSeconds": 10.054
+      }
+    },
+    {
+      "name": "every region and boss updates and renders in actual Chromium",
+      "passed": true,
+      "detail": [
+        {
+          "region": 0,
+          "boss": false,
+          "state": "play",
+          "clock": 5.32219999999999,
+          "enemies": 4,
+          "shots": 0
+        },
+        {
+          "region": 0,
+          "boss": true,
+          "state": "play",
+          "clock": 5.36119999999999,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 1,
+          "boss": false,
+          "state": "play",
+          "clock": 5.349899999999988,
+          "enemies": 0,
+          "shots": 9
+        },
+        {
+          "region": 1,
+          "boss": true,
+          "state": "play",
+          "clock": 5.366599999999989,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 2,
+          "boss": false,
+          "state": "play",
+          "clock": 5.39439999999999,
+          "enemies": 4,
+          "shots": 1
+        },
+        {
+          "region": 2,
+          "boss": true,
+          "state": "play",
+          "clock": 5.400199999999989,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 3,
+          "boss": false,
+          "state": "play",
+          "clock": 5.361099999999989,
+          "enemies": 5,
+          "shots": 1
+        },
+        {
+          "region": 3,
+          "boss": true,
+          "state": "play",
+          "clock": 5.41399999999999,
+          "enemies": 2,
+          "shots": 2
+        },
+        {
+          "region": 4,
+          "boss": false,
+          "state": "play",
+          "clock": 5.361699999999987,
+          "enemies": 5,
+          "shots": 0
+        },
+        {
+          "region": 4,
+          "boss": true,
+          "state": "play",
+          "clock": 5.35509999999999,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 5,
+          "boss": false,
+          "state": "play",
+          "clock": 5.349999999999989,
+          "enemies": 5,
+          "shots": 0
+        },
+        {
+          "region": 5,
+          "boss": true,
+          "state": "play",
+          "clock": 5.360999999999987,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 6,
+          "boss": false,
+          "state": "play",
+          "clock": 5.350099999999986,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 7,
+          "boss": false,
+          "state": "play",
+          "clock": 5.366599999999986,
+          "enemies": 5,
+          "shots": 0
+        },
+        {
+          "region": 7,
+          "boss": true,
+          "state": "play",
+          "clock": 5.350099999999987,
+          "enemies": 0,
+          "shots": 4
+        },
+        {
+          "region": 8,
+          "boss": false,
+          "state": "play",
+          "clock": 5.34439999999999,
+          "enemies": 5,
+          "shots": 0
+        },
+        {
+          "region": 8,
+          "boss": true,
+          "state": "play",
+          "clock": 5.372299999999987,
+          "enemies": 0,
+          "shots": 0
+        },
+        {
+          "region": 9,
+          "boss": false,
+          "state": "play",
+          "clock": 5.344399999999986,
+          "enemies": 5,
+          "shots": 0
+        },
+        {
+          "region": 9,
+          "boss": true,
+          "state": "play",
+          "clock": 5.399899999999986,
+          "enemies": 0,
+          "shots": 0
+        }
+      ]
+    },
+    {
+      "name": "upgrade cards fit a small viewport and selections advance",
+      "passed": true,
+      "detail": {
+        "overflow": false,
+        "buttons": [
+          {
+            "top": 156.296875,
+            "bottom": 306.296875,
+            "left": 81.609375,
+            "right": 235.203125
+          },
+          {
+            "top": 156.296875,
+            "bottom": 306.296875,
+            "left": 243.203125,
+            "right": 396.796875
+          },
+          {
+            "top": 156.296875,
+            "bottom": 306.296875,
+            "left": 404.796875,
+            "right": 558.390625
+          }
+        ],
+        "top": 0,
+        "bottom": 360
+      }
+    },
+    {
+      "name": "browser console has no uncaught game errors",
+      "passed": true,
+      "detail": {
+        "issues": 9
+      }
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "issues": [
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 71,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 72,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 73,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 74,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 71,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 72,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 73,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "GenericIssue",
+      "details": {
+        "genericIssueDetails": {
+          "errorType": "FormEmptyIdAndNameAttributesForInputError",
+          "violatingNodeId": 74,
+          "violatingNodeAttribute": ""
+        }
+      }
+    },
+    {
+      "code": "DeprecationIssue",
+      "details": {
+        "deprecationIssueDetails": {
+          "affectedFrame": {
+            "frameId": "C07EAAE999447CF45E877844DFEDE930"
+          },
+          "sourceCodeLocation": {
+            "scriptId": "5",
+            "url": "http://127.0.0.1:59981/js/audio.js",
+            "lineNumber": 19,
+            "columnNumber": 294
+          },
+          "type": "TextToSpeech_DisallowedByAutoplay"
+        }
+      }
+    }
+  ],
+  "screenshots": [
+    "01-menu.png",
+    "02-keelung.png",
+    "03-settings.png",
+    "04-settings-small.png",
+    "06-normal-wave-clear.png",
+    "region-1-road.png",
+    "region-1-boss.png",
+    "region-2-road.png",
+    "region-2-boss.png",
+    "region-3-road.png",
+    "region-3-boss.png",
+    "region-4-road.png",
+    "region-4-boss.png",
+    "region-5-road.png",
+    "region-5-boss.png",
+    "region-6-road.png",
+    "region-6-boss.png",
+    "region-7-road.png",
+    "region-8-road.png",
+    "region-8-boss.png",
+    "region-9-road.png",
+    "region-9-boss.png",
+    "region-10-road.png",
+    "region-10-boss.png",
+    "05-cards-small.png"
+  ],
+  "limitations": [
+    "Headless browser: audio graph checked, audible quality not evaluated.",
+    "Encounter screenshots use debug region selection; not proof of normal-mode completion."
+  ]
+}

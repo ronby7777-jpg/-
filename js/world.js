@@ -70,6 +70,7 @@ function terrainWaypoint(e,target,r){
  return result;
 }
 advance=function(e,target,speed,dt){
+ if(e.attackLock>0)return;
  const waypoint=terrainWaypoint(e,target,e.r||14);
  const n=dist(e,waypoint)||1,step=Math.min(n,speed*dt);moveEntity(e,(waypoint.x-e.x)/n*step,(waypoint.y-e.y)/n*step,e.r||14);
 };
