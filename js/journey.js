@@ -1,6 +1,6 @@
 'use strict';
 /* Remaining regions: attacks carry their own warning geometry and timers. */
-const journey = {effects:[], cats:[], syrup:[], clouds:[], burn:[], travel:0, chili:0, train:0, sunset:null, cannons:[], elapsed:0};
+const journey = {effects:[], cats:[], syrup:[], clouds:[], burn:[], travel:0, chili:0, train:null, trainCars:[], sunset:null, cannons:[], elapsed:0};
 const earlierEnter=enter, earlierUpdate=update, earlierEnemy=enemy,
  earlierBoss=bossAction, earlierBackdrop=backdrop, earlierRender=render,
  earlierDamage=damage, earlierShoot=shoot, earlierSkill=skill;
@@ -8,7 +8,8 @@ const earlierEnter=enter, earlierUpdate=update, earlierEnemy=enemy,
 function elevation(x,y){return region===3 && !boss && x>800 && y<420 ? 1 : 0}
 function angleTo(a,b){return Math.atan2(b.y-a.y,b.x-a.x)}
 function advance(e,target,speed,dt){const n=dist(e,target)||1;e.x=clamp(e.x+(target.x-e.x)/n*speed*dt,60,1220);e.y=clamp(e.y+(target.y-e.y)/n*speed*dt,200,605)}
-function aimBurst(e,count,spread,speed=240){const a=angleTo(e,player);for(let i=0;i<count;i++){const b=a+(count===1?0:(i/(count-1)-.5)*spread);shoot(e.x,e.y,Math.cos(b),Math.sin(b),1,{vx:Math.cos(b)*speed,vy:Math.sin(b)*speed})}}
+function enemyDamage(source){return source===boss&&region===4&&boss.hot>0?4:2}
+function aimBurst(e,count,spread,speed=240){const a=angleTo(e,player);for(let i=0;i<count;i++){const b=a+(count===1?0:(i/(count-1)-.5)*spread);shoot(e.x,e.y,Math.cos(b),Math.sin(b),1,{vx:Math.cos(b)*speed,vy:Math.sin(b)*speed,damage:enemyDamage(e.owner||e)})}}
 function telegraph(shape,delay,onHit,life=.22){journey.effects.push({...shape,wait:delay,life,onHit,done:false})}
 function insideShape(p,s,pad=0){
  if(s.shape==='sector'){let a=Math.atan2(p.y-s.y,p.x-s.x)-s.angle;a=Math.atan2(Math.sin(a),Math.cos(a));return dist(p,s)<=s.r+pad&&Math.abs(a)<=s.arc/2}
@@ -17,19 +18,19 @@ function insideShape(p,s,pad=0){
  return dist(p,s)<=s.r+pad;
 }
 function blast(x,y,r,delay=1.4,opts={}){const shape={x,y,r,shape:'circle',...opts};telegraph(shape,delay,()=>{if(insideShape(player,shape))hurt(opts.damage||2);if(opts.friendlyFire)for(const e of enemies)if(insideShape(e,shape))e.hp-=1})}
-function slash(e,r,arc,delay=.7,opts={}){const s={shape:'sector',x:e.x,y:e.y,r,angle:angleTo(e,player),arc,...opts};telegraph(s,delay,()=>{if(insideShape(player,s)){const old=player.hp;hurt(opts.damage||2);if(opts.burn&&player.hp<old)journey.burn.push({t:1})}})}
+function slash(e,r,arc,delay=.7,opts={}){const s={shape:'sector',x:e.x,y:e.y,r,angle:angleTo(e,player),arc,...opts};telegraph(s,delay,()=>{if(e.hp<=0)return;if(insideShape(player,s)){const old=player.hp;hurt(opts.damage||enemyDamage(e));if(opts.burn&&player.hp<old)journey.burn.push({t:1})}})}
 function lunge(e,delay=.7,damage=2){const target={x:player.x,y:player.y};const shape={shape:'line',x:e.x,y:e.y,ex:target.x,ey:target.y,width:e.r*2};telegraph(shape,delay,()=>{if(e.hp<=0)return;if(insideShape(player,shape))hurt(damage);e.x=clamp(target.x,65,1215);e.y=clamp(target.y,205,600)})}
 function circleVolley(e,n=12){for(let i=0;i<n;i++){const a=i*Math.PI*2/n;shoot(e.x,e.y,Math.cos(a),Math.sin(a),1)}}
 
-enter=function(){earlierEnter();Object.assign(journey,{effects:[],cats:[],syrup:[],clouds:[],burn:[],travel:0,chili:0,train:0,sunset:null,cannons:[],elapsed:0});player.speedScale=1;
+enter=function(){earlierEnter();Object.assign(journey,{effects:[],cats:[],syrup:[],clouds:[],burn:[],travel:0,chili:0,train:null,trainCars:[],sunset:null,cannons:[],elapsed:0});player.speedScale=1;
  if(region===3&&!boss)journey.cats=[{x:90,y:310,r:15,hp:1,t:4}];
- if(region===6){player.x=80;player.water=2;journey.syrup=Array.from({length:5},(_,i)=>({x:240+i*200,y:rand(250,570),r:35}));journey.clouds=Array.from({length:5},(_,i)=>({x:i*280,y:290+i%2*230,r:95}));if(Math.random()<.05)enemies.push({x:1200,y:400,r:16,hp:Infinity,kind:'dutch',stun:0,t:1});}
- if(boss&&region===3){boss.rail=0;boss.x=120;boss.y=230;boss.r=38}
+ if(region===6){player.x=80;player.water=2;journey.syrup=Array.from({length:5},(_,i)=>({x:240+i*200,y:rand(250,570),r:35}));journey.clouds=Array.from({length:5},(_,i)=>({x:i*280,y:290+i%2*230,r:95}));if(Math.random()<.05)enemies.push({x:1200,y:400,r:16,hp:Infinity,kind:'dutch',managedAI:true,stun:0,t:1});}
+ if(boss&&region===3)createTrain();
  if(boss&&region===4)boss.hot=0;
  if(boss&&region===7)boss.escape=null;
  if(boss&&region===9)boss.boost=0;
 };
-enemy=function(){earlierEnemy();const e=enemies[enemies.length-1];if(region===3){e.kind=Math.random()<.5?'police-gun':'police-baton'}
+enemy=function(){earlierEnemy();const e=enemies[enemies.length-1];if(region>=3)e.managedAI=true;if(region===3){e.kind=Math.random()<.5?'police-gun':'police-baton'}
  if(region===4){e.kind=['pistol','rifle','shotgun','machete','grenade'][e.type];e.hp=Math.max(1,(e.type===3?3:2)-(has(12)?1:0))}
  if(region===5){e.kind=Math.random()<.1?'turkey':'mosquito';e.hp=Math.max(1,(e.kind==='turkey'?2:e.type+1)-(has(12)?1:0));e.r=e.kind==='turkey'?18:8+e.type*5;e.retreat=0}
  if(region===7)e.kind='iron';
@@ -37,7 +38,7 @@ enemy=function(){earlierEnemy();const e=enemies[enemies.length-1];if(region===3)
  if(region===9)e.kind=Math.random()<.6?'lion':'cannon-lion';
 };
 shoot=function(x,y,dx,dy,team=0,opts={}){earlierShoot(x,y,dx,dy,team,{height:elevation(x,y),...opts})};
-damage=function(e,n=1){if(region===6)return;if(e.neutral){if(has(2))return;e.hp=0;for(let i=0;i<Math.floor(rand(5,9));i++)enemy();return}earlierDamage(e,n*(journey.chili>0?1.5:1))};
+damage=function(e,n=1,kind='melee'){if(region===6)return;if(e.neutral){if(has(2)||e.hp<=0)return;e.hp=0;const count=Math.floor(rand(5,9));for(let i=0;i<count;i++)enemy();return}earlierDamage(e.owner||e,n*(journey.chili>0?1.5:1),kind)};
 skill=function(){if(player.skill===1&&region===3&&player.skillcd<=0){enemies=enemies.filter(e=>!e.kind?.startsWith('police'));player.skill=-1;return}earlierSkill()};
 
 function southernEnemies(dt){for(const e of enemies){if(e.hp<=0||e.stun>0)continue;e.t-=dt;
@@ -59,33 +60,75 @@ function southernEnemies(dt){for(const e of enemies){if(e.hp<=0||e.stun>0)contin
 }}
 
 function railPoint(t){t=((t%1)+1)%1;const x=110,y=230,w=1060,h=350,length=2*(w+h),s=t*length;if(s<w)return{x:x+s,y};if(s<w+h)return{x:x+w,y:y+s-w};if(s<2*w+h)return{x:x+w-(s-w-h),y:y+h};return{x,y:y+h-(s-2*w-h)}}
-function sunrise(dt){if(clock>=120){complete();return}boss.t-=dt;if(boss.t<=0){const clouds=boss.phase++%2;boss.t=clouds?11:5;
- if(!clouds){const gap=pick([150,190,230]);const offset=rand(0,gap);for(let x=50+offset;x<1240;x+=gap){const s={shape:'rect',x,y:180,w:25,h:445};telegraph(s,1.7,()=>{if(insideShape(player,s))hurt()})}for(let y=220;y<625;y+=gap){const s={shape:'rect',x:40,y,w:1200,h:25};telegraph(s,1.7,()=>{if(insideShape(player,s))hurt()})}}
- else{journey.sunset={warn:3,time:7,phase:rand(0,6),zones:[{x:300,y:360,r:83},{x:880,y:440,r:83}]}}}
- const c=journey.sunset;if(c){c.warn-=dt;if(c.warn<=0){c.time-=dt;c.phase+=dt*.3;c.zones[0].x=300+Math.sin(c.phase)*150;c.zones[0].y=360+Math.cos(c.phase)*70;c.zones[1].x=880-Math.sin(c.phase)*150;c.zones[1].y=440-Math.cos(c.phase)*70;if(!c.zones.some(z=>dist(z,player)<z.r-12))hurt();if(c.time<=0)journey.sunset=null}}
+const TRAIN_OUTER=[{x:110,y:230},{x:1170,y:230},{x:1170,y:580},{x:110,y:580},{x:110,y:230}];
+const TRAIN_INNER=[{x:110,y:230},{x:400,y:380},{x:880,y:380},{x:1170,y:230},{x:1170,y:580},{x:880,y:480},{x:400,y:480},{x:110,y:580},{x:110,y:230}];
+function createTrain(){
+ boss.x=110;boss.y=230;boss.r=30;
+ const count=52,spacing=2820/count;
+ const trail=Array.from({length:720},(_,i)=>railPoint(-i*5/2820));
+ journey.train={route:TRAIN_OUTER,segment:1,trail,pending:false,warning:0,inner:false,spacing};
+ journey.trainCars=Array.from({length:count-1},()=>({x:0,y:0,r:28,owner:boss,kind:'train-car',get hp(){return this.owner.hp}}));
+ positionTrainCars();
 }
+function journeyCombatTargets(){return region===3&&boss?journey.trainCars:[]}
+function trailPoint(distance){const trail=journey.train.trail;for(let i=1;i<trail.length;i++){const d=dist(trail[i-1],trail[i]);if(distance<=d){const f=distance/(d||1);return{x:trail[i-1].x+(trail[i].x-trail[i-1].x)*f,y:trail[i-1].y+(trail[i].y-trail[i-1].y)*f}}distance-=d}return trail[trail.length-1]}
+function positionTrainCars(){if(!journey.train)return;journey.trainCars.forEach((car,i)=>Object.assign(car,trailPoint((i+1)*journey.train.spacing)))}
+function updateTrain(dt){
+ const train=journey.train;if(!train)return;
+ if(train.warning>0){train.warning=Math.max(0,train.warning-dt);return}
+ let step=145*dt;
+ while(step>0){const dest=train.route[train.segment],distance=dist(boss,dest),move=Math.min(step,distance);if(distance>0){boss.x+=(dest.x-boss.x)/distance*move;boss.y+=(dest.y-boss.y)/distance*move}step-=move;
+ if(distance<=move+.00001){train.segment++;if(train.segment>=train.route.length){train.segment=1;if(train.pending){train.pending=false;train.inner=true;train.route=TRAIN_INNER;train.warning=1.5;for(let i=1;i<TRAIN_INNER.length;i++){const a=TRAIN_INNER[i-1],b=TRAIN_INNER[i];telegraph({shape:'line',x:a.x,y:a.y,ex:b.x,ey:b.y,width:70},1.5,()=>{},.4)}step=0}else{train.inner=false;train.route=TRAIN_OUTER}}}else break;
+ }
+ if(dist(boss,train.trail[0])>=2){train.trail.unshift({x:boss.x,y:boss.y});let length=0,cut=train.trail.length;for(let i=1;i<train.trail.length;i++){length+=dist(train.trail[i-1],train.trail[i]);if(length>3400){cut=i+1;break}}train.trail.length=cut}
+ positionTrainCars();if([boss,...journey.trainCars].some(e=>dist(e,player)<e.r+10))hurt();
+}
+function startSunGrid(variant){
+ const diagonal=variant===1,coarse=variant===2,gap=coarse?240:140,width=coarse?32:16,offsetX=rand(0,gap),offsetY=rand(0,gap);
+ journey.sunGrid=variant;
+ // Lines are clipped by Canvas; the same line segments drive collision.
+ for(let x=-500+offsetX;x<1600;x+=gap){const s=diagonal?{shape:'line',x,y:180,ex:x+445,ey:625,width}:{shape:'rect',x,y:180,w:width,h:445};telegraph(s,1.7,()=>{if(insideShape(player,s))hurt()})}
+ for(let y=180+offsetY;y<625;y+=gap){const s={shape:'rect',x:40,y,w:1200,h:width};telegraph(s,1.7,()=>{if(insideShape(player,s))hurt()})}
+}
+function startSunClouds(){
+ // One reachable refuge starts near the player. The warning and live zones share positions.
+ const a={x:clamp(player.x,145,1135),y:clamp(player.y,285,520),r:88};
+ const b={x:a.x<640?960:320,y:rand(300,500),r:88};
+ journey.sunset={warn:3,time:7,zones:[a,b].map(z=>({...z,vx:pick([-1,1])*rand(15,28),vy:pick([-1,1])*rand(10,22)}))};
+}
+function sunrise(dt){
+ if(clock>=120){complete();return}boss.t-=dt;
+ if(boss.t<=0&&!journey.sunset&&!journey.effects.some(h=>h.wait>0||!h.done)){
+  const clouds=boss.phase++%2;boss.t=clouds?11:4.5;
+  if(clouds)startSunClouds();else startSunGrid(Math.floor(rand(0,3)));
+ }
+ const cloud=journey.sunset;
+ if(cloud){cloud.warn-=dt;if(cloud.warn<=0){cloud.time-=dt;for(const z of cloud.zones){z.x+=z.vx*dt;z.y+=z.vy*dt;if(z.x<145||z.x>1135){z.x=clamp(z.x,145,1135);z.vx*=-1}if(z.y<285||z.y>520){z.y=clamp(z.y,285,520);z.vy*=-1}}if(!cloud.zones.some(z=>dist(z,player)<z.r-12))hurt();if(cloud.time<=0){journey.sunset=null;boss.t=Math.max(boss.t,1)}}}
+}
+function teleportKick(){const actor=boss;const side=player.x<640?1:-1;const landing={x:clamp(player.x+side*58,70,1210),y:clamp(player.y,210,590)};const shape={shape:'circle',x:player.x,y:player.y,r:45};actor.actionLock=.65;telegraph({...shape,label:'踢擊'},.55,()=>{if(actor!==boss||actor.hp<=0)return;actor.x=landing.x;actor.y=landing.y;actor.grin=.6;if(insideShape(player,shape))hurt(enemyDamage(actor))})}
 bossAction=function(dt){if(!boss||region<3)return earlierBoss(dt);if(region===5){sunrise(dt);return}boss.stun=Math.max(0,boss.stun-dt);if(boss.stun)return;boss.glow=Math.max(0,(boss.glow||0)-dt);boss.t-=dt;
- if(region===3){boss.rail+=dt*.045;const p=railPoint(boss.rail);if(!boss.cross){boss.x=p.x;boss.y=p.y}if(boss.cross){boss.cross-=dt;advance(boss,boss.destination,260,dt);if(dist(boss,player)<50)hurt()}if(boss.t<=0){boss.t=3;const phase=boss.phase++%3;if(phase===0)aimBurst(boss,7,1.8,200);if(phase===1)for(let i=0;i<2;i++)enemy();if(phase===2){const target={x:player.x,y:player.y};telegraph({shape:'line',x:boss.x,y:boss.y,ex:target.x,ey:target.y,width:85},1.5,()=>{boss.cross=2;boss.destination=target})}}return}
- if(region===4){boss.hot=Math.max(0,boss.hot-dt);advance(boss,player,55,dt);if(boss.t<=0){boss.t=2.4;const phase=boss.phase++%6;const dmg=boss.hot?4:2;if(phase===0)aimBurst(boss,9,1.4,300);if(phase===1)slash(boss,120,1.8,.65,{damage:dmg});if(phase===2)lunge(boss,.5,dmg);if(phase===3)for(let i=0;i<5;i++)blast(rand(80,1200),rand(230,590),42,1.7,{damage:dmg});if(phase===4){boss.hot=10;boss.t=1.5}if(phase===5)aimBurst(boss,3,.3,330)}return}
+ if(region===3){updateTrain(dt);if(boss.t<=0){boss.t=3;const phase=boss.phase++%3;if(phase===0)for(let i=0;i<4;i++)aimBurst(pick(journey.trainCars),3,.8,200);if(phase===1)for(let i=0;i<2;i++){enemy();const e=enemies[enemies.length-1],car=pick(journey.trainCars);e.x=car.x;e.y=car.y}if(phase===2&&!journey.train.inner)journey.train.pending=true}return}
+ if(region===4){boss.hot=Math.max(0,boss.hot-dt);boss.actionLock=Math.max(0,(boss.actionLock||0)-dt);boss.grin=Math.max(0,(boss.grin||0)-dt);if(!boss.actionLock)advance(boss,player,55,dt);if(boss.t<=0){boss.t=2.4;const phase=boss.phase++%6;if(phase===0)aimBurst(boss,9,1.4,300);if(phase===1){if(dist(boss,player)<150)slash(boss,120,1.8,.65);else aimBurst(boss,3,.2,230)}if(phase===2)teleportKick();if(phase===3){boss.actionLock=2;for(let i=0;i<Math.floor(rand(4,7));i++){const x=rand(80,1200),y=rand(230,590),actor=boss;const s={shape:'circle',x,y,r:42};telegraph(s,1.7,()=>{if(insideShape(player,s))hurt(enemyDamage(actor))})}}if(phase===4){boss.hot=10;boss.t=1.5}if(phase===5)aimBurst(boss,3,.3,330)}return}
  if(region===7){if(boss.escape){boss.escape.t-=dt;if(boss.escape.t<=0){boss.x=boss.escape.x;boss.y=boss.escape.y;boss.escape=null}}else advance(boss,player,25,dt);if(boss.t<=0){boss.t=3;const phase=boss.phase++%4;if(phase===0)aimBurst(boss,7,Math.PI/3,180);if(phase===1)circleVolley(boss,12);if(phase===2)slash(boss,110,1.7,1);if(phase===3){const x=boss.x<640?1180:100,y=clamp(boss.y,230,570);boss.escape={x,y,t:1.5};telegraph({shape:'circle',x,y,r:55},1.5,()=>{})}}return}
- if(region===8){boss.y=clamp(boss.y+Math.sin(clock*.8)*65*dt,240,570);if(boss.t<=0){boss.t=3.5;const phase=boss.phase++%4;if(phase===0){for(let i=-2;i<=2;i++)shoot(boss.x,boss.y,-1,i*.12,1)}if(phase===1)for(let i=0;i<5;i++)blast(rand(70,1210),rand(220,590),40,3);if(phase===2){const s={shape:'rect',x:250,y:180,w:990,h:445};telegraph(s,3,()=>{if(insideShape(player,s))hurt()})}if(phase===3)for(let i=0;i<4;i++)blast(rand(100,1150),rand(230,580),65,1.7+i*.2)}return}
- if(region===9){boss.boost=Math.max(0,boss.boost-dt);advance(boss,player,70*(boss.boost?1.3:1),dt);if(boss.t<=0){boss.t=2;const phase=boss.phase++%4;if(phase===0||phase===2)lunge(boss,.65,4);if(phase===1){journey.cannons=[];for(let side=0;side<4;side++)for(let i=0;i<4;i++){const x=side<2?200+i*280:side===2?55:1225,y=side<2?(side===0?195:610):250+i*100;journey.cannons.push({x,y,side,inner:i===1||i===2,t:1+(side*4+i)*.18,rounds:3,life:13})}}if(phase===3){boss.boost=15;aimBurst(boss,1,0,280)}}}
+ if(region===8){boss.y=clamp(boss.y+Math.sin(clock*.8)*65*dt,240,570);if(boss.t<=0){boss.t=3.5;const phase=boss.phase++%4;if(phase===0){for(let i=-2;i<=2;i++)shoot(boss.x,boss.y,-1,i*.12,1)}if(phase===1)for(let i=0;i<5;i++)blast(rand(160,1210),rand(220,590),40,3);if(phase===2){const s={shape:'rect',x:250,y:180,w:990,h:445};telegraph(s,3,()=>{if(insideShape(player,s))hurt()})}if(phase===3)for(let i=0;i<4;i++)blast(rand(180,1150),rand(230,580),65,1.7+i*.2)}return}
+ if(region===9){boss.boost=Math.max(0,boss.boost-dt);advance(boss,player,70*(boss.boost?1.3:1),dt);if(boss.t<=0){boss.t=2;const phase=boss.phase++%4;if(phase===0||phase===2)lunge(boss,.65,4);if(phase===1&&!journey.cannons.length)createCannons();if(phase===3){boss.boost=15;aimBurst(boss,1,0,280)}}}
 };
 
+function createCannons(){journey.cannons=[];for(let side=0;side<4;side++)for(let i=0;i<4;i++){const x=side<2?200+i*280:side===2?55:1225,y=side<2?(side===0?195:610):250+i*100;journey.cannons.push({x,y,side,inner:i===1||i===2,t:1+(side*4+i)*.32,rounds:3,age:0,exit:0})}}
+function cannonSafeSpot(proposed){const threats=journey.effects.filter(h=>!h.done&&h.wait<2.5);for(let y=240;y<600;y+=60)for(let x=100;x<1220;x+=60){const p={x,y};if(dist(p,player)>260)continue;if(!insideShape(p,proposed,24)&&!threats.some(s=>insideShape(p,s,24)))return p}return null}
 function updateEffects(dt){for(const h of journey.effects){h.wait-=dt;if(h.wait<=0){if(!h.done){h.done=true;h.onHit()}h.life-=dt}}journey.effects=journey.effects.filter(h=>h.life>0);for(const b of journey.burn){b.t-=dt;if(b.t<=0){hurt(1,true);b.done=true}}journey.burn=journey.burn.filter(b=>!b.done);
- for(const c of journey.cannons){c.life-=dt;c.t-=dt;if(c.rounds&&c.t<=0){c.rounds--;c.t=2.5;blast(c.inner?player.x:rand(90,1190),c.inner?player.y:rand(230,580),40,1.6)}}journey.cannons=journey.cannons.filter(c=>c.life>0);
+ for(const c of journey.cannons){c.age+=dt;c.t-=dt;if(c.rounds&&c.t<=0){const x=c.inner?player.x:rand(90,1190),y=c.inner?player.y:rand(230,580);const proposed={shape:'circle',x,y,r:40};if(!cannonSafeSpot(proposed)){c.t=.3;continue}c.rounds--;c.t=3.8;blast(x,y,40,1.8)}if(!c.rounds){c.exit+=dt}}journey.cannons=journey.cannons.filter(c=>c.exit<2.5);
 }
 update=function(dt){if(state!=='play')return;journey.elapsed+=dt;journey.chili=Math.max(0,journey.chili-dt);player.speedScale=journey.chili?1.2:1;
  if(region===6){if(journey.syrup.some(s=>dist(s,player)<s.r))player.speedScale=.3;progress=0;for(const c of journey.clouds){c.x+=dt*16;if(c.x>1360)c.x=-100}}
  const startX=player.x;const oldEnvironment=environment;
- if(region>=3){southernEnemies(dt);for(const e of enemies)e.stun=Math.max(e.stun||0,dt+.001)}
- if(region===3){for(const cat of journey.cats){cat.x+=dt*45;cat.t-=dt;if(cat.x>1250)cat.hp=0;if(cat.hp>0){if(!has(2)){for(const s of shots)if(!s.team&&dist(s,cat)<cat.r+s.r){cat.neutral=true;damage(cat);s.life=0;break}if(attackFx>0&&[0,3,4,6].includes(player.weapon)&&dist(player,cat)<90){cat.neutral=true;damage(cat)}}}}journey.cats=journey.cats.filter(c=>c.hp>0);
+ if(region>=3)southernEnemies(dt);
+ if(region===3){for(const cat of journey.cats){cat.x+=dt*45;cat.t-=dt;if(cat.x>1250)cat.hp=0}journey.cats=journey.cats.filter(c=>c.hp>0);
  for(const s of shots)if(s.height<elevation(s.x,s.y))s.life=0;
  }
  // Pickups are resolved before generic healing, so sauce never restores HP.
  for(const f of foods)if(f.sauce&&dist(f,player)<27){journey.chili=3;f.life=0}foods=foods.filter(f=>f.life>0);
  earlierUpdate(dt);if(state!=='play')return;
- for(const e of enemies)if(region>=3)e.stun=Math.max(0,e.stun-.001);
  updateEffects(dt);if(state!=='play')return;
  if(region===4&&!boss&&Math.floor((journey.elapsed-dt)/9)!==Math.floor(journey.elapsed/9))foods.push({x:rand(100,1180),y:rand(230,580),life:12,sauce:true});
  if(region===6){journey.travel+=Math.max(0,player.x-startX);if(player.x>1170){player.x=80;journey.travel+=70}progress=24*Math.min(1,journey.travel/2400);const cloud=journey.clouds.some(c=>dist(c,player)<c.r);environment=cloud&&!player.wet?oldEnvironment+dt:0;if(environment>=4+(has(6)?1:0)){hurt();environment=0}if(journey.travel>=2400)complete()}
@@ -93,13 +136,13 @@ update=function(dt){if(state!=='play')return;journey.elapsed+=dt;journey.chili=M
 
 function drawShape(s,color){ctx.fillStyle=color;ctx.strokeStyle=color;if(s.shape==='rect')rect(s.x,s.y,s.w,s.h,color);else if(s.shape==='sector'){ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.arc(s.x,s.y,s.r,s.angle-s.arc/2,s.angle+s.arc/2);ctx.closePath();ctx.fill()}else if(s.shape==='line'){ctx.lineWidth=s.width;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.ex,s.ey);ctx.stroke();ctx.lineWidth=1}else circle(s.x,s.y,s.r,color)}
 backdrop=function(t){earlierBackdrop(t);
- if(region===3){if(boss){ctx.strokeStyle='#c4b591';ctx.lineWidth=12;ctx.strokeRect(110,230,1060,350);ctx.lineWidth=4;ctx.strokeStyle='#384b49';ctx.strokeRect(110,230,1060,350);ctx.beginPath();ctx.moveTo(110,230);ctx.lineTo(1170,580);ctx.moveTo(1170,230);ctx.lineTo(110,580);ctx.stroke();ctx.lineWidth=1;for(let i=1;i<8;i++){const p=railPoint(boss.rail-i*.018);rect(p.x-24,p.y-16,48,32,'#52616b');circle(p.x-13,p.y+18,6,'#25313a');circle(p.x+13,p.y+18,6,'#25313a')}}else{rect(800,180,440,240,'#9b9b79');for(let i=0;i<8;i++)rect(760+i*7,360+i*7,40,4,'#d3c2a0');text('坡道 ↑ 高地',830,400,16)}for(const c of journey.cats){rect(c.x-14,c.y-9,28,18,'#d4b57f');rect(c.x-9,c.y-6,4,4,'#4c443c');rect(c.x+5,c.y-2,4,4,'#4c443c');text('石虎',c.x-15,c.y-20,13)}}
+ if(region===3){if(boss){for(const path of [TRAIN_OUTER,TRAIN_INNER]){for(const width of [12,4]){ctx.strokeStyle=width===12?'#c4b591':'#384b49';ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(path[0].x,path[0].y);for(const p of path.slice(1))ctx.lineTo(p.x,p.y);ctx.stroke()}}ctx.lineWidth=1;for(const p of journey.trainCars){rect(p.x-25,p.y-20,50,40,'#52616b');circle(p.x-13,p.y+18,6,'#25313a');circle(p.x+13,p.y+18,6,'#25313a')}}else{rect(800,180,440,240,'#9b9b79');for(let i=0;i<8;i++)rect(760+i*7,360+i*7,40,4,'#d3c2a0');text('坡道 ↑ 高地',830,400,16)}for(const c of journey.cats){rect(c.x-14,c.y-9,28,18,'#d4b57f');rect(c.x-9,c.y-6,4,4,'#4c443c');rect(c.x+5,c.y-2,4,4,'#4c443c');text('石虎',c.x-15,c.y-20,13)}}
  if(region===5&&!boss){rect(40,350,1200,80,'#9b8870');text('阿里山山徑 · 第 '+(wave+1)+' 段',470,230,20)}
  if(region===6){for(const s of journey.syrup)circle(s.x,s.y,s.r,'#ab795b99');for(const c of journey.clouds)circle(c.x,c.y,c.r,'#fff2ea70');text('向右前進 · 水瓶可喝兩次',440,230,19)}
- for(const h of journey.effects){drawShape(h,h.wait>0?'#ffd17a66':'#f77d5cbb');if(h.wait>0)text('!',h.x,h.y,18)}
+ ctx.save();ctx.beginPath();ctx.rect(B.l,B.t,B.r-B.l,B.b-B.t);ctx.clip();for(const h of journey.effects){drawShape(h,h.wait>0?'#ffd17a66':'#f77d5cbb');if(h.wait>0)text(h.label||'!',h.x,h.y,18)}ctx.restore();
  const cloud=journey.sunset;if(cloud){rect(40,180,1200,445,cloud.warn>0?'#e8eee74a':'#e8eee7aa');for(const z of cloud.zones){circle(z.x,z.y,z.r,'#31586dd9');text('安全區',z.x-28,z.y+5,17,'#fff2c4')}text(cloud.warn>0?'雲海即將覆蓋':'跟隨安全區移動',500,225,20)}
- for(const c of journey.cannons){circle(c.x,c.y,17,'#6e8177');rect(c.x-5,c.y-25,10,24,'#253f48');text(String(c.rounds),c.x-4,c.y+6,13)}
+ for(const c of journey.cannons){const offset=c.age<1?(1-c.age)*70:c.exit>1.5?(c.exit-1.5)*70:0;const x=c.x+(c.side===2?-offset:c.side===3?offset:0),y=c.y+(c.side===0?-offset:c.side===1?offset:0);circle(x,y,17,'#6e8177');rect(x-5,y-25,10,24,'#253f48');text(String(c.rounds),x-4,y+6,13)}
 };
 render=function(t){earlierRender(t);if(!player||state==='menu'||state==='settings'||state==='bind')return;for(const e of enemies){if(e.kind==='mosquito'){rect(e.x-14,e.y-16,28,3,'#d9e1d0');rect(e.x-2,e.y-20,4,22,'#403c4b')}if(e.kind==='turkey'){circle(e.x,e.y,17,'#975640');rect(e.x-10,e.y-25,20,12,'#d48057')}if(e.kind==='iron')rect(e.x-18,e.y-23,36,35,'#96acac');if(e.kind==='lotus'){circle(e.x,e.y-15,15,'#af91b1');circle(e.x,e.y-15,5,'#e5d496')}if(e.kind?.includes('lion')){rect(e.x-15,e.y-22,30,24,'#a7a58c');rect(e.x-10,e.y-18,5,5,'#273a40');rect(e.x+5,e.y-18,5,5,'#273a40')}}
- if(boss&&region===4&&boss.hot)text('東泉加持 '+Math.ceil(boss.hot)+'s',boss.x-55,boss.y-90,17,'#ffb39b');if(boss&&region===7){rect(boss.x-25,boss.y-55,50,9,'#18262c');if(boss.escape)text('翻越 →',boss.escape.x-25,boss.escape.y-65,18)}if(boss&&region===9&&boss.boost)text('高粱 '+Math.ceil(boss.boost)+'s',boss.x-40,boss.y-90,17);if(journey.chili)text('東泉：速度 +20% 傷害 +50%',30,140,17);for(const f of foods)if(f.sauce){rect(f.x-8,f.y-14,16,28,'#bc4d3d');text('辣',f.x-8,f.y+5,15)}
+ if(boss&&region===4){if(boss.hot)text('東泉加持 '+Math.ceil(boss.hot)+'s',boss.x-55,boss.y-90,17,'#ffb39b');if(boss.grin)text('哈！',boss.x-18,boss.y-68,20);if(boss.actionLock>1)text('哈哈哈',boss.x-35,boss.y-68,18)}if(boss&&region===7){rect(boss.x-25,boss.y-55,50,9,'#18262c');if(boss.escape)text('翻越 →',boss.escape.x-25,boss.escape.y-65,18)}if(boss&&region===9&&boss.boost)text('高粱 '+Math.ceil(boss.boost)+'s',boss.x-40,boss.y-90,17);if(journey.chili)text('東泉：速度 +20% 傷害 +50%',30,140,17);for(const f of foods)if(f.sauce){rect(f.x-8,f.y-14,16,28,'#bc4d3d');text('辣',f.x-8,f.y+5,15)}
 };

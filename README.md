@@ -1,29 +1,28 @@
 # 島嶼迴圈：台灣環島 Roguelike
 
-目前為開發中的可執行原型，**不是已通過 SPEC.md 全部驗收的正式第一版**。詳細缺項見 PROGRESS.md。
+純前端像素動作遊戲，包含十個地區、故事與無盡模式。目前為 **0.3 開發版**，尚未通過原規格的全部驗收。差異與剩餘工作見 PROGRESS.md。
 
-## 啟動
+## 開始遊玩
 
-直接以桌面瀏覽器開啟 `index.html`，不需要安裝套件。若需要本機 HTTP 服務，安裝 Node.js 後在此資料夾執行 `node serve.cjs`，開啟 http://127.0.0.1:8765 。
+直接以瀏覽器開啟 index.html，不需要安裝套件。也可在有 Node.js 的環境執行 `node serve.cjs`，再開啟 http://127.0.0.1:8765 。
 
-## 操作
+WASD 移動；空白鍵攻擊／確定；左 Shift 技能；E 閃現；ESC 暫停。選單支援滑鼠，設定內可修改按鍵及音量。過場可按「略過演出」。音樂是原創合成旋律；彩蛋是瀏覽器合成語音，不是迷因原音。
 
-- WASD：移動；選單中移動焦點。
-- 空白鍵：攻擊／確認。
-- 左 Shift：技能；E：閃現；ESC：暫停。
-- 選單可用滑鼠。設定儲存於 localStorage。
-- 開啟 `index.html?debug=1` 或 `http://127.0.0.1:8765/?debug=1` 顯示測試工具。可以切換地區、武器、技能、增益、Boss、波次、補血、無敵和五倍時間。
+## 測試與開發
 
-## 專案
+`node tests/run.cjs` 執行 37 項測試，不需要安裝套件；有 npm 的環境也可用 npm test。測試為 Node 模擬 DOM／Canvas，不等同完整瀏覽器實玩驗收。測試紀錄見 TEST-RESULTS.md。
 
-`js/config.js`：內容與預設按鍵。`js/audio.js`：合成音效。`js/game.js`：目前的遊戲狀態、戰鬥、畫面與介面；後續仍需按規格拆成個別模組。美術由 Canvas 直接繪製，不需外部素材。彩蛋使用瀏覽器語音合成，並非迷因原音。
+網址加上 `?debug=1` 顯示地區、波次、Boss、裝備、補血、無敵等工具；正常模式不顯示。
+
+- config.js：內容資料與按鍵。
+- combat.js：共用受擊目標、彈道、爆炸、強化套用。
+- game.js：核心狀態、UI、輸入與一般繪圖。
+- regions.js／journey.js：地區專屬機制。
+- audio.js／music.js：音效與合成 BGM。
+- scenery.js／presentation.js：地標、角色與過場／結局演出。
 
 ## GitHub Pages
 
-將此資料夾內容上傳到你的 GitHub 儲存庫根目錄，在 Settings → Pages 選擇從主分支根目錄發布。入口是 `index.html`，遊戲檔案皆使用相對路徑；不需要上傳或執行 `serve.cjs`。本次未替你上傳 GitHub 或發布網站。
-
-## 測試
-
-JavaScript 語法檢查與模擬環境煙霧測試通過，詳見 TEST-RESULTS.md。真實瀏覽器實測尚未完成。
+儲存庫為 https://github.com/ronby7777-jpg/- 。在 GitHub Settings → Pages 選主分支根目錄即可發布，入口 index.html，資源採相對路徑。此開發流程尚未替你啟用 Pages。
 
 原儲存庫標題：`-8888999999999999999999999999999999999999999999999`
