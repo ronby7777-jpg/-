@@ -17,7 +17,7 @@ function traceWorld(ax,ay,bx,by,r=12,height=-1){
 function moveEntity(e,dx,dy,r=12){
  const offset=world.route?.offset||0;
  const left=e===player?B.l+r:B.l+r-offset,right=e===player?B.r-r:B.r-r+(world.route?world.route.maxOffset-offset:0);
- let p=traceWorld(e.x,e.y,clamp(e.x+dx,left,right),e.y,r);e.x=p.x;
+ let p=traceWorld(e.x,e.y,clamp(e.x+dx,left,e===player&&region===8&&boss?1070-r:right),e.y,r);e.x=p.x;
  p=traceWorld(e.x,e.y,e.x,clamp(e.y+dy,B.t+r,B.b-r),r);e.y=p.y;
 }
 function walkablePosition(x,y,r=18){
@@ -46,7 +46,7 @@ enter=function(){world.solids=[];world.route=null;world.foodTime=D.rules.foodInt
  world.hills=[];if(!boss&&[3,5].includes(region))buildHills();
  if(!boss&&WORLD.routeLengths[region]){
   const length=WORLD.routeLengths[region];world.route={length,distance:0,offset:0,maxOffset:length-(WORLD.finishX-WORLD.startX)};
-  player.x=WORLD.startX;player.y=470;
+  player.x=WORLD.startX;player.y=region===5?390:470;
   if(region===1)regional.traffic=Array.from({length:13},(_,i)=>({x:260+i*190,direction:i%2?1:-1,t:.7+i%5*.24}));
   if(region===6){journey.syrup=Array.from({length:10},(_,i)=>({x:240+i*230,y:rand(250,570),r:35}));journey.clouds=Array.from({length:10},(_,i)=>({x:160+i*260,y:290+i%2*230,r:95}));}
  }
@@ -56,7 +56,7 @@ function terrainWaypoint(e,target,r){
  if(!traceWorld(e.x,e.y,target.x,target.y,r).blocked)return target;
  let graph=world.navigation.get(r);
  if(!graph){const points=[];
-  for(const s of world.solids)for(const x of [s.x-r-3,s.x+s.w+r+3])for(const y of [s.y-r-3,s.y+s.h+r+3])
+  for(const s of world.solids.filter(w=>w.x+w.w>=B.l-80&&w.x<=B.r+80))for(const x of [s.x-r-3,s.x+s.w+r+3])for(const y of [s.y-r-3,s.y+s.h+r+3])
    if(x>=B.l+r&&x<=B.r-r&&y>=B.t+r&&y<=B.b-r&&!blockedAt(x,y,r))points.push({x,y});
   graph=points.map(p=>({p,links:points.map((q,j)=>!traceWorld(p.x,p.y,q.x,q.y,r).blocked?{j,d:dist(p,q)}:null).filter(Boolean)}));world.navigation.set(r,graph);
  }
@@ -103,7 +103,7 @@ render=function(t){worldRender(t);if(!player||['menu','settings','bind'].include
 function buildHills(){
  const count=region===3?2:7;
  for(let i=0;i<count;i++){
-  const x=(region===3?240+i*490:330+i*490)+rand(-60,55),y=rand(215,390),w=rand(185,270),h=rand(80,135),ramp=rand(65,96);
+  const x=(region===3?240+i*490:330+i*490)+rand(-60,55),y=region===5?(i%2?460:205):rand(215,390),w=rand(185,270),h=region===5?rand(68,105):rand(80,135),ramp=rand(65,96);
   world.hills.push({x,y,w,h,ramp});
   for(const sy of [y,y+h-8])world.solids.push({x:x+ramp,y:sy,w:w-ramp,h:8,height:1});
   world.solids.push({x:x+w-8,y,w:8,h,height:1});

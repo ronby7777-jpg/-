@@ -25,7 +25,7 @@ else if(s.team&&region===0){rect(-14,-10,28,20,'#493c44');rect(-12,-8,24,16,'#b1
 else if(s.team&&region===7){rect(-10,-6,20,12,'#cfbd79');rect(-8,-4,16,8,'#78a188');rect(-3,-3,6,6,'#dbcf96');}
 else if(s.team&&region===8){pixelEllipse(0,0,11,5,'#479caf');rect(-6,-3,10,2,'#b0ebda');rect(-16,-1,8,2,'#77c3ce');}
 else if(s.explosive){pixelEllipse(0,0,10,10,'#765b4b');pixelEllipse(-1,-2,8,7,'#d8b583');rect(-5,-5,5,3,'#f6d9a1');}
-else if(s.bounce&&!s.team){pixelEllipse(0,0,5,5,'#7d8993');rect(-3,-3,4,2,'#d8e3d4');}
+else if(s.pellet){pixelEllipse(0,0,s.r,s.r,'#7d8993');rect(-s.r*.6,-s.r*.6,s.r*.8,s.r*.4,'#d8e3d4');}
 else{rect(-10,-2,13,4,s.team?'#dd9866':'#e8cf86');rect(1,-2,5,4,'#fff3be');}ctx.restore();}
 function drawFireworkBurst(h){const u=clamp(1-h.life/.65,0,1),colors=[['#ffdb7d','#e8667e'],['#a4f3e2','#58abbc'],['#d3b4ff','#bc75b4']][h.palette||0];ctx.save();ctx.globalAlpha=1-u*.8;for(let i=0;i<32;i++){const a=i*Math.PI/16,r=h.r*(.2+.8*Math.sqrt(u));for(let k=0;k<4;k++){const d=r-k*5;rect(h.x+Math.cos(a)*d-2,h.y+Math.sin(a)*d-2,4,4,k<2?colors[0]:colors[1]);}}pixelEllipse(h.x,h.y,8*(1-u),8*(1-u),'#fff3c6');ctx.restore();}
 const artBackdrop=backdrop;
@@ -67,7 +67,7 @@ if(animateActorBase)drawPresentationActor=function(e,kind=e.kind||'player',t=pre
  if(kind==='player'||kind==='garbage'){animateActorBase(e,kind,t);return;}
  const walk=Math.sin(t*8+e.x*.03),motion=e.stun?0:walk;
  ctx.save();ctx.translate(0,-Math.abs(motion)*2);
- if(['iron','engineer','veteran'].includes(kind)){
+ if(kind==='iron'){drawIronFigure(e,motion);}else if(region===4&&['pistol','rifle','shotgun','machete','grenade'].includes(kind)){drawStreetYouth(e,kind,motion);}else if(kind==='lion'&&e.leap){ctx.translate(0,-30*Math.sin(Math.PI*e.leap.elapsed/e.leap.duration));animateActorBase(e,kind,t);}else if(['engineer','veteran'].includes(kind)){
   const iron=kind==='iron',x=e.x,y=e.y,coat=iron?'#7397a5':kind==='veteran'?'#587782':'#8cbac3';
   originalTraveller(x,y,coat,presentationDirection(e),Math.round(motion*3),iron?1.15:1,iron?'#354f5d':'#393c42');
   if(iron){rect(x-9,y-21,19,4,'#b7c8cc');rect(x-5,y-4,10,6,'#d9ac65');}
@@ -107,4 +107,28 @@ function showSunrise(u){
  for(let i=0;i<8;i++)mountain(i*200-100,530,430,140+i%3*38,i%2?'#556d70':'#455e65');
  for(let i=0;i<12;i++)pixelEllipse(i*125,520+Math.sin(i+u)*22,105,27,'#d8dfd6');
  text('阿里山日出',100,636,32,'#ffedcb');
+}
+
+function drawIronFigure(e,m){
+ const x=e.x,y=e.y,d=Math.round(m*3);
+ pixelEllipse(x,y+17,18,5,'#24313a66');
+ for(const side of [-1,1]){
+ const leg=x+side*7;rect(leg-4,y+5,8,13,'#596b78');pixelEllipse(leg,y+12+side*d,5,5,'#acb8ba');rect(leg-4,y+15+side*d,9,7,'#687c88');
+ const arm=x+side*17;pixelEllipse(arm,y-10,7,7,'#b6c4c6');rect(arm-3,y-6-side*d,7,15,'#657782');rect(arm-2,y-5-side*d,2,10,'#d3ded9');
+ }
+ pixelEllipse(x,y-4,13,16,'#7e919a');rect(x-8,y-11,5,15,'#c8d5d3');rect(x-7,y+4,16,3,'#495a68');
+ pixelEllipse(x,y-28,11,12,'#92a3aa');rect(x-7,y-36,9,3,'#dfe6df');rect(x-7,y-29,14,4,'#37474e');rect(x-4,y-28,8,2,'#bbefdd');
+}
+function drawStreetYouth(e,kind,m){
+ const x=e.x,y=e.y,side=player.x<x?-1:1,step=Math.round(m*3);
+ const jacket={pistol:'#537477',rifle:'#524f6e',shotgun:'#975e47',machete:'#47576a',grenade:'#7d714d'}[kind];
+ ctx.save();ctx.translate(x,y);ctx.scale(side,1);ctx.rotate(-.06);
+ rect(-11,5,8,15+step,'#293143');rect(2,5,8,15-step,'#384153');
+ rect(-13,16+step,12,5,'#e6dfc8');rect(1,16-step,14,5,'#e6dfc8');
+ rect(-12,-13,24,23,jacket);rect(-4,-12,8,22,'#eae1ca');rect(-12,-12,3,16,'#b2b4aa');
+ rect(-14,-10,6,15,'#c08d6c');rect(-14,-4,6,2,'#3c5960');rect(-13,-1,4,3,'#495f64');
+ rect(-8,-29,17,17,'#daa583');rect(-10,-32,17,7,'#292a35');rect(-7,-35,16,5,'#33313c');rect(5,-36,8,5,'#463b3d');rect(-9,-25,4,6,'#79645e');rect(5,-24,4,2,'#372d32');
+ rect(-4,-12,3,4,'#e4c36f');rect(-1,-9,5,2,'#eed58b');rect(4,-12,2,4,'#e4c36f');
+ if(kind==='grenade')pixelEllipse(13,0,6,7,'#707e59');else presentationWeapon(6,1,kind==='machete'?4:kind==='pistol'?1:5,'right');
+ ctx.restore();
 }

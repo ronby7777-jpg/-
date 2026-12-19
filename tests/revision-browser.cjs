@@ -77,6 +77,26 @@ async function main(){
  await evaluate("region=4;wave=0;enter();presentationSkip();state='play';player.weapon=6;attack();enemies=[{x:350,y:400,r:14,hp:5,kind:'pistol',t:2}];player.skill=8;skill();render(2)");
  assert(await evaluate("feedback.events.some(e=>e.kind==='cash')&&hazards.some(h=>h.tetrapod&&h.t>0)"));
  });
+ await test('coast stops walking and both blinks while dragon remains reachable',async()=>{
+ const a=await evaluate("start('practice');region=8;wave=1;enter();presentationSkip();state='play';player.x=1050;player.y=boss.y;keys={KeyD:true};moveEntity(player,120,0);dash();dash(true);[player.x,boss.x,dist(player,boss)<meleeReach(0)+boss.r]");
+ assert.equal(a[0],1058);assert(a[1]>1070&&a[2]);
+ });
+ await test('ordinary lion crosses intermediate positions and hits on contact',async()=>{
+ const a=await evaluate("region=9;wave=0;enter();presentationSkip();state='play';player.x=650;player.y=400;player.immune=0;invincible=false;enemies=[{kind:'lion',x:450,y:400,hp:2,r:14,t:9,managedAI:true}];lunge(enemies[0],.8);updateEffects(.81);const first=enemies[0].x,hp=player.hp;southernEnemies(.19);const middle=enemies[0].x;southernEnemies(.19);[first,middle,enemies[0].x,hp-player.hp]");
+ assert.deepEqual(a,[450,550,650,2]);
+ });
+ await test('five-second sling cap persists through a real boundary bounce',async()=>{
+ const a=await evaluate("state='play';player.weapon=7;player.cd=0;player.x=1200;player.y=400;player.face={x:1,y:0};player.skill=-1;shots=[];attackPress('keyboard');clock+=7;attackRelease('keyboard');const shot=shots[0];updateProjectiles(.2);[shot.r,shot.bounce,shot.pellet,shot.vx<0]");
+ assert.deepEqual(a,[20,0,true,true]);
+ });
+ await test('entire Chiayi road can be walked with right input',async()=>{
+ const a=await evaluate("region=5;wave=0;enter();presentationSkip();state='play';invincible=true;keys={KeyD:true};remaining=3;spawn=999;for(let i=0;i<550&&state==='play';i++)update(.05);[state,world.route.distance,world.hills.every(h=>h.y+h.h+20<350||h.y>430)]");
+ assert.equal(a[0],'stageclear');assert(a[1]>=3900&&a[2]);
+ });
+ await test('river boss contact hurts and both movement states advance',async()=>{
+ const a=await evaluate("region=7;wave=3;enter();presentationSkip();state='play';player.x=boss.x;player.y=boss.y;invincible=false;player.immune=0;const h=player.hp;bossAction(.05);boss.walkMode='wander';boss.walkTimer=11;boss.wanderTo={x:900,y:400};const bx=boss.x;bossAction(.1);[h-player.hp,boss.x>bx,boss.walkTimer<11]");
+ assert.deepEqual(a,[2,true,true]);
+ });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{

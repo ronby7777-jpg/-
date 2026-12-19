@@ -19,7 +19,7 @@ function insideShape(p,s,pad=0){
 }
 function blast(x,y,r,delay=1.4,opts={}){const shape={x,y,r,shape:'circle',...opts};telegraph(shape,delay,()=>{if(insideShape(player,shape))hurt(opts.damage||2);if(opts.friendlyFire)for(const e of enemies)if(insideShape(e,shape))e.hp-=1})}
 function slash(e,r,arc,delay=.7,opts={}){e.attackLock=delay+.22;e.attackFacing=angleTo(e,player);const s={shape:'sector',owner:e,x:e.x,y:e.y,r,angle:angleTo(e,player),arc,...opts};telegraph(s,delay,()=>{if(e.hp<=0)return;if(insideShape(player,s)){const old=player.hp;hurt(opts.damage||enemyDamage(e));if(opts.burn&&player.hp<old)journey.burn.push({t:1})}})}
-function lunge(e,delay=.7,damage=2){e.attackLock=delay+.22;e.attackFacing=angleTo(e,player);const target={x:player.x,y:player.y};const shape={shape:'line',owner:e,x:e.x,y:e.y,ex:target.x,ey:target.y,width:e.r*2};telegraph(shape,delay,()=>{if(e.hp<=0)return;if(insideShape(player,shape))hurt(damage);e.pounce={x:e.x,y:e.y,at:clock};e.x=clamp(target.x,65,1215);e.y=clamp(target.y,205,600)})}
+function lunge(e,delay=.7,damage=2){e.attackLock=delay+.22;e.attackFacing=angleTo(e,player);const target={x:player.x,y:player.y};const shape={shape:'line',owner:e,x:e.x,y:e.y,ex:target.x,ey:target.y,width:e.r*2};telegraph(shape,delay,()=>{if(e.hp<=0)return;if(e.kind==='lion'){e.leap={x:e.x,y:e.y,ex:clamp(target.x,65,1215),ey:clamp(target.y,205,600),elapsed:0,duration:.38,damage,hit:false};return;}if(insideShape(player,shape))hurt(damage);e.pounce={x:e.x,y:e.y,at:clock};e.x=clamp(target.x,65,1215);e.y=clamp(target.y,205,600)})}
 function circleVolley(e,n=12){for(let i=0;i<n;i++){const a=i*Math.PI*2/n;shoot(e.x,e.y,Math.cos(a),Math.sin(a),1)}}
 
 enter=function(){earlierEnter();Object.assign(journey,{effects:[],cats:[],syrup:[],clouds:[],burn:[],travel:0,chili:0,train:null,trainCars:[],sunset:null,cannons:[],elapsed:0});player.speedScale=1;
@@ -53,7 +53,7 @@ function southernEnemies(dt){for(const e of enemies){if(e.hp<=0||e.stun>0||e.que
  case 'turkey':advance(e,player,50,dt);if(e.t<=0){slash(e,200,50*Math.PI/180,1,{burn:true});e.t=3.3}break;
  case 'iron':advance(e,player,32,dt);if(dist(e,player)<e.r+12)hurt();break;
  case 'lotus':advance(e,player,60,dt);if(e.t<=0){if(Math.random()<.5)slash(e,110,.7,.9);else blast(e.x,e.y,95,1.2);e.t=2.7}break;
- case 'lion':if(e.t<=0){lunge(e,.8);e.t=2.1}break;
+ case 'lion':if(e.leap){const l=e.leap,ax=e.x,ay=e.y;l.elapsed=Math.min(l.duration,l.elapsed+dt);const f=l.elapsed/l.duration;e.x=l.x+(l.ex-l.x)*f;e.y=l.y+(l.ey-l.y)*f;if(!l.hit&&segmentDistance(player.x,player.y,ax,ay,e.x,e.y)<e.r+12){hurt(l.damage);l.hit=true;}if(f>=1)e.leap=null;break;}if(e.t<=0){lunge(e,.8);e.t=2.1}break;
  case 'cannon-lion':if(e.t<=0){blast(player.x,player.y,55,1.5);e.t=2.5}break;
  case 'dutch':advance(e,player,105,dt);if(dist(e,player)<38&&e.t<=0){slash(e,55,1.4,.6);e.t=1.5}break;
  }
@@ -136,7 +136,7 @@ function startRiverEscape(side=Math.floor(rand(0,4))){
 bossAction=function(dt){if(!boss||region<3)return earlierBoss(dt);if(region===5){sunrise(dt);return}boss.stun=Math.max(0,boss.stun-dt);if(boss.stun)return;boss.glow=Math.max(0,(boss.glow||0)-dt);boss.t-=dt;
  if(region===3){updateTrain(dt);if(boss.t<=0){boss.t=3;const phase=boss.phase++%3;if(phase===0)for(let i=0;i<4;i++)aimBurst(pick(journey.trainCars),3,.8,200);if(phase===1)for(let i=0;i<2;i++){enemy();const e=enemies[enemies.length-1],car=pick(journey.trainCars);e.x=car.x;e.y=car.y}if(phase===2&&!journey.train.inner)journey.train.pending=true}return}
  if(region===4){boss.hot=Math.max(0,boss.hot-dt);boss.actionLock=Math.max(0,(boss.actionLock||0)-dt);boss.grin=Math.max(0,(boss.grin||0)-dt);if(!boss.actionLock)advance(boss,player,55,dt);if(boss.t<=0){boss.t=2.4;const phase=boss.phase++%6;if(phase===0)aimBurst(boss,9,1.4,300);if(phase===1){if(dist(boss,player)<150)slash(boss,120,1.8,.65);else aimBurst(boss,3,.2,230)}if(phase===2)teleportKick();if(phase===3){boss.actionLock=2;for(let i=0;i<Math.floor(rand(4,7));i++){const x=rand(80,1200),y=rand(230,590),actor=boss;const s={shape:'circle',x,y,r:42};telegraph(s,1.7,()=>{if(insideShape(player,s))hurt(enemyDamage(actor))})}}if(phase===4){boss.hot=10;boss.t=1.5}if(phase===5)aimBurst(boss,3,.3,330)}return}
- if(region===7){if(boss.escape){boss.escape.t-=dt;if(boss.escape.t<=0){boss.x=boss.escape.x;boss.y=boss.escape.y;boss.escape=null}}else advance(boss,player,25,dt);if(boss.t<=0){boss.t=3;const phase=boss.phase++%4;if(phase===0||phase===1)riverMoneyVolley(boss);if(phase===2)slash(boss,110,1.7,1);if(phase===3){startRiverEscape();}}return}
+ if(region===7){if(boss.escape){boss.escape.t-=dt;if(boss.escape.t<=0){boss.x=boss.escape.x;boss.y=boss.escape.y;boss.escape=null}}else{riverWalk(boss,dt);if(dist(boss,player)<boss.r+12)hurt();}if(boss.t<=0){boss.t=3;const phase=boss.phase++%4;if(phase===0||phase===1)riverMoneyVolley(boss);if(phase===2)slash(boss,110,1.7,1);if(phase===3){startRiverEscape();}}return}
  if(region===8){boss.x=1160+Math.sin(clock*.65)*24;boss.waterClock=(boss.waterClock||0)-dt;if(boss.waterClock<=0){boss.waterClock=1.9;aimBurst(boss,7,1.35,215);}boss.y=clamp(boss.y+Math.sin(clock*.8)*65*dt,240,570);if(boss.t<=0){boss.t=2.4;const phase=boss.phase++%4;if(phase===0){for(let i=-2;i<=2;i++)shoot(boss.x,boss.y,-1,i*.12,1)}if(phase===1){boss.summonAt=clock;for(let i=0;i<5;i++)blast(rand(160,1040),rand(220,590),40,3,{summoned:true});}if(phase===2){tsunamiWarning();}if(phase===3)for(let i=0;i<4;i++)blast(rand(180,1150),rand(230,580),65,1.7+i*.2)}return}
  if(region===9){boss.boost=Math.max(0,boss.boost-dt);advance(boss,player,70*(boss.boost?1.3:1),dt);if(boss.t<=0){boss.t=2;const phase=boss.phase++%4;if(phase===0||phase===2)lunge(boss,.65,4);if(phase===1&&!journey.cannons.length)createCannons();if(phase===3){boss.boost=15;aimBurst(boss,1,0,280)}}}
 };
@@ -190,4 +190,12 @@ function drawCloudOpening(zone){
   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
  }
  ctx.closePath();ctx.fillStyle='#31586dd9';ctx.fill();ctx.strokeStyle='#c0d9d8';ctx.lineWidth=2;ctx.stroke();
+}
+function riverWalk(actor,dt){
+ if(!actor.walkMode){actor.walkMode='approach';actor.walkTimer=rand(10,20);}
+ actor.walkTimer-=dt;
+ if(actor.walkTimer<=0){actor.walkMode=Math.random()<.5?'approach':'wander';actor.walkTimer=rand(10,20);actor.wanderTo=null;}
+ if(actor.walkMode==='approach'){advance(actor,player,33,dt);return;}
+ if(!actor.wanderTo||dist(actor,actor.wanderTo)<12)actor.wanderTo={x:rand(120,1160),y:rand(255,550)};
+ advance(actor,actor.wanderTo,22,dt);
 }

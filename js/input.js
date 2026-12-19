@@ -13,12 +13,22 @@ window.addEventListener('keydown',e=>{
  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code)&&state==='play')e.preventDefault();
  keys[e.code]=true;if(e.repeat)return;
  if(e.code==='Escape'){if(state==='play')pause();else if(state==='pause'){state='play';ui('')}else if(state==='settings')menu();return;}
- if(state==='play'){SOUND.init();if(e.code===binding.attack)attack();if(e.code===binding.dash)dash();if(e.code===binding.skill)skill();}
+ if(state==='play'){SOUND.init();if(e.code===binding.attack)attackPress("keyboard");if(e.code===binding.dash)dash();if(e.code===binding.skill)skill();}
  else if(e.code===binding.attack){e.preventDefault();if(document.activeElement?.tagName==='BUTTON')document.activeElement.click();else panel.querySelector('button')?.click();}
  else if([binding.left,binding.up,binding.right,binding.down].includes(e.code)){const b=[...panel.querySelectorAll('button:not(:disabled)')],i=b.indexOf(document.activeElement),delta=[binding.left,binding.up].includes(e.code)?-1:1;b[(i+delta+b.length)%b.length]?.focus();}
 });
 function aimPointerEvent(e){const b=canvas.getBoundingClientRect();pointerAim.x=(e.clientX-b.left)*1280/b.width;pointerAim.y=(e.clientY-b.top)*720/b.height;pointerAim.active=true;updatePointerAim();}
 canvas.addEventListener('pointermove',aimPointerEvent);
-canvas.addEventListener('pointerdown',e=>{if(e.button!==0||state!=='play')return;e.preventDefault();aimPointerEvent(e);SOUND.init();attack();});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0||state!=='play')return;e.preventDefault();aimPointerEvent(e);SOUND.init();attackPress("pointer");});
 window.addEventListener('beforeunload',e=>{if(player&&!['menu','win','dead'].includes(state)){e.preventDefault();e.returnValue='';}});
-window.addEventListener('keyup',e=>delete keys[e.code]);window.addEventListener('blur',()=>{keys={};pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.addEventListener('keyup',e=>{delete keys[e.code];if(e.code===binding.attack)attackRelease('keyboard');});window.addEventListener('pointerup',e=>{if(e.button===0)attackRelease('pointer');});window.addEventListener('blur',()=>{keys={};if(player)player.slingHold=null;pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+function attackPress(source){
+ if(player.weapon!==7||region===6){attack();return;}
+ if(!player.slingHold&&player.cd<=0)player.slingHold={source,start:clock};
+}
+function attackRelease(source){
+ const hold=player?.slingHold;if(hold?.source!==source)return;
+ player.slingHold=null;
+ if(state==='play'&&player.weapon===7)attack(Math.min(5,clock-hold.start));
+}

@@ -2,7 +2,7 @@
 let choiceReadyAt=0;
 function showStageClear(next){state='stageclear';keys={};ui(`<small>${D.regions[region][0]} · ${boss?'強敵擊破':'第 '+(wave+1)+' 波'}</small><h1>通關了！</h1><p>稍作休息，選擇下一段旅程的強化。</p>`);const ready=performance.now()+650;button('用滑鼠選擇強化 →',()=>{if(performance.now()>=ready)choose(next)});}
 function loadWipeScene(s){if(s.loaded)return;s.loaded=true;saveWaveStart();presentationPreviousEnter();presentation.location=region;presentation.motes=[];presentation.scene=s;state='transition';ui('');if(region===1&&!boss)makeStreetTraffic();}
-function beginSceneWipe(){const image=document.createElement('canvas');image.width=1280;image.height=720;image.getContext('2d').drawImage(canvas,0,0);presentationRestorePanel();presentation.scene={kind:'wipe',age:0,duration:1.6,active:true,loaded:false,image};state='transition';keys={};ui('');}
+function beginSceneWipe(){player.slingHold=null;const image=document.createElement('canvas');image.width=1280;image.height=720;image.getContext('2d').drawImage(canvas,0,0);presentationRestorePanel();presentation.scene={kind:'wipe',age:0,duration:1.6,active:true,loaded:false,image};state='transition';keys={};ui('');}
 function drawSceneWipe(s){if(!s.loaded)ctx.drawImage(s.image,0,0);const reveal=s.age>=.85;const p=reveal?clamp((s.age-.85)/.65,0,1):clamp(s.age/.65,0,1);const edge=reveal?p*1480-180:p*1480;for(let x=0;x<1280;x+=4){const alpha=reveal?clamp((x-edge)/160,0,1):clamp((edge-x)/160,0,1);if(alpha)rect(x,0,4,720,`rgba(8,12,23,${alpha})`);}if(s.age>=.65&&s.age<.85)rect(0,0,1280,720,'#080c17');}
 function finishSceneWipe(){const s=presentation.scene;if(!s)return;loadWipeScene(s);s.active=false;presentation.scene=null;presentationRestorePanel();ui(`<small>第 ${region+1} 站 / 10</small><h1>${D.regions[region][0]}</h1><p>${boss?D.regions[region][1]:'第 '+(wave+1)+' 波'}${region===1&&!boss?' · 多向車流，留意路口與機車':''}</p>`);button('出發',()=>{presentation.scene=null;state='play';keys={};ui('')});}
 // Independent intersection flows; taxis turn and scooters weave.
@@ -50,7 +50,7 @@ function resolveTrafficCrashes(){
   const bounds=s=>{const length=s.vehicle==='bus'?39:s.vehicle==='scooter'?20:28,width=s.vehicle==='scooter'?8:16;return s.carVertical?[width,length]:[length,width]};
   const [ax,ay]=bounds(a),[bx,by]=bounds(b);
   if(Math.abs(a.x-b.x)>=ax+bx||Math.abs(a.y-b.y)>=ay+by)continue;
-  const mass={scooter:1,sedan:4,taxi:4,bus:12};const ma=mass[a.vehicle]||4,mb=mass[b.vehicle]||4;const angle=Math.atan2(a.y-b.y,a.x-b.x)+rand(-.45,.45);
+  const mass={scooter:1,sedan:4,taxi:4,bus:12};const ma=mass[a.vehicle]||4,mb=mass[b.vehicle]||4;feedback.events.push({kind:'crash',x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:.45,max:.45});const angle=Math.atan2(a.y-b.y,a.x-b.x)+rand(-.45,.45);
   [a,b].forEach((s,k)=>{const dir=angle+k*Math.PI;const ratio=k?ma/mb:mb/ma;if(ratio<.7){s.bump=.55;s.x+=Math.cos(dir)*6;s.y+=Math.sin(dir)*6;return;}const impulse=230*Math.sqrt(Math.min(4,ratio));s.crashed=true;s.spin=rand(4,8)*(k?-1:1);s.vx=Math.cos(dir)*impulse;s.vy=Math.sin(dir)*impulse;s.life=1;});
  }
 }
