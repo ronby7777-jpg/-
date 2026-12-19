@@ -1,8 +1,4 @@
-const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const element=()=>({innerHTML:'',style:{},append(){},insertAdjacentHTML(){},add(){},focus(){},querySelector(){return element()},querySelectorAll(){return[]},getContext(){return new Proxy({},{get:()=>()=>{}})}});
-const box={console,Math,Set,URLSearchParams,location:{search:''},document:{querySelector:element,createElement:element,addEventListener(){}},localStorage:{getItem(){return null},setItem(){}},requestAnimationFrame(){},addEventListener(){},Option:function(){}};
-box.window=box;vm.createContext(box);
-for(const name of ['config','audio','combat','game','icons','ui','player','input','renderer','debug','regions','journey','music','scenery','world','feedback'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',name+'.js'),'utf8'),box,{filename:name+'.js'});
+const h=require('./harness.cjs')(),vm=require('node:vm'),box=h.box;
 let count=0;
 function test(name,code){vm.runInContext(`start('story');invincible=true;${code}`,box);console.log('PASS '+name);count++}
 test('all ten region and boss simulations, 45 seconds each',`for(let r=0;r<10;r++){region=r;wave=0;enter();state='play';for(let i=0;i<900;i++){if(state!=='play')break;update(.05)}render(45);if(r===6)continue;wave=DATA.regions[r][3];enter();state='play';for(let i=0;i<900;i++){if(state!=='play')break;update(.05)}render(45);if(!Number.isFinite(player.x)||!Number.isFinite(player.y))throw Error('nonfinite position '+r)}`);
