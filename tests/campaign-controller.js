@@ -15,7 +15,7 @@ window.CAMPAIGN={
    if(state==='dead'){result.failure='Player died at '+region+':'+wave;break;}
    if(state==='win'||total>=this.goal){result.finished=true;result.total=total;result.finalState=state;result.hp=player.hp;result.weapon=player.weapon;result.invincible=invincible;break;}
    if(state==='transition'){presentationSkip();if(state==='transition')panel.querySelector('button')?.click();continue;}
-   if(state==='choice'){const cards=Array.from(panel.querySelector('.cards').children);(cards[0].disabled?cards[2]:cards[0]).click();continue;}
+   if(state==='stageclear'){panel.querySelector('button')?.click();continue;} if(state==='choice'){const cards=Array.from(panel.querySelector('.cards').children);(cards[0].disabled?cards[2]:cards[0]).click();continue;}
    if(state!=='play'){result.failure='Unexpected state '+state;break;}
    if(this.previous!==total){this.previous=total;this.stageTime=0;this.corner=null;result.stages.push({total,region,wave,boss:!!boss,hp:player.hp,weapon:player.weapon});}
    this.stageTime+=.05;result.seconds+=.05;

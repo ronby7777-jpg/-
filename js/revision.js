@@ -1,7 +1,7 @@
 'use strict';
 let choiceReadyAt=0;
 function showStageClear(next){state='stageclear';keys={};ui(`<small>${D.regions[region][0]} · ${boss?'強敵擊破':'第 '+(wave+1)+' 波'}</small><h1>通關了！</h1><p>稍作休息，選擇下一段旅程的強化。</p>`);const ready=performance.now()+650;button('用滑鼠選擇強化 →',()=>{if(performance.now()>=ready)choose(next)});}
-function loadWipeScene(s){if(s.loaded)return;s.loaded=true;presentationPreviousEnter();presentation.location=region;presentation.motes=[];presentation.scene=s;state='transition';ui('');if(region===1&&!boss)makeStreetTraffic();}
+function loadWipeScene(s){if(s.loaded)return;s.loaded=true;saveWaveStart();presentationPreviousEnter();presentation.location=region;presentation.motes=[];presentation.scene=s;state='transition';ui('');if(region===1&&!boss)makeStreetTraffic();}
 function beginSceneWipe(){const image=document.createElement('canvas');image.width=1280;image.height=720;image.getContext('2d').drawImage(canvas,0,0);presentationRestorePanel();presentation.scene={kind:'wipe',age:0,duration:1.6,active:true,loaded:false,image};state='transition';keys={};ui('');}
 function drawSceneWipe(s){if(!s.loaded)ctx.drawImage(s.image,0,0);const reveal=s.age>=.85;const p=reveal?clamp((s.age-.85)/.65,0,1):clamp(s.age/.65,0,1);const edge=reveal?p*1480-180:p*1480;for(let x=0;x<1280;x+=4){const alpha=reveal?clamp((x-edge)/160,0,1):clamp((edge-x)/160,0,1);if(alpha)rect(x,0,4,720,`rgba(8,12,23,${alpha})`);}if(s.age>=.65&&s.age<.85)rect(0,0,1280,720,'#080c17');}
 function finishSceneWipe(){const s=presentation.scene;if(!s)return;loadWipeScene(s);s.active=false;presentation.scene=null;presentationRestorePanel();ui(`<small>第 ${region+1} 站 / 10</small><h1>${D.regions[region][0]}</h1><p>${boss?D.regions[region][1]:'第 '+(wave+1)+' 波'}${region===1&&!boss?' · 多向車流，留意路口與機車':''}</p>`);button('出發',()=>{presentation.scene=null;state='play';keys={};ui('')});}
@@ -14,3 +14,21 @@ const revisionProjectiles=updateProjectiles;
 updateProjectiles=function(dt){for(const s of shots)if(s.car){s.age+=dt;if(s.turn&&Math.abs(s.y-400)<s.cruise*dt+8){s.turn=false;s.vx=(Math.random()<.5?-1:1)*s.cruise;s.vy=0;s.carVertical=false;}if(s.vehicle==='scooter'){if(s.carVertical)s.vx=Math.sin(s.age*4+s.seed)*35;else s.vy=Math.sin(s.age*4+s.seed)*25;}}revisionProjectiles(dt);};
 const revisionBackdrop=backdrop;
 backdrop=function(t){revisionBackdrop(t);if(region!==1||boss)return;rect(40,180,1200,445,'#334151');for(let y of [185,538]){rect(40,y,1200,82,'#7c8586');for(let x=40;x<1240;x+=32){rect(x,y,1,82,'#515e68');rect(x,y+40,32,1,'#a1a79b');}rect(40,y+(y===185?78:0),1200,5,'#d9c19c');}for(let x=330-(world.route?.offset||0);x<1300;x+=650){if(x<-100)continue;rect(x-75,180,150,445,'#334151');for(let y=280;y<530;y+=42)rect(x-2,y,4,22,'#e9c866');for(let side of [-1,1])for(let j=0;j<7;j++)rect(x-66+j*19,side<0?275:510,11,20,'#cbd1c6');for(let y of [252,546]){rect(x+82,y-30,5,34,'#172333');rect(x+77,y-45,15,24,'#172333');circle(x+84,y-38,4,'#e9a852');}}for(let x=50;x<1240;x+=65)rect(x,399,32,3,'#dfc478');text('信義街區 · 注意轉彎計程車與穿梭機車',410,222,17,'#fff0c5');};
+const checkpointKey='taiwan-trip-wave-v1';
+function saveWaveStart(){
+ if(new URLSearchParams(location.search).has('debug'))return;
+ const {hp,max,weapon,skill,buffs,dash,skillcd}=player;
+ try{localStorage.setItem(checkpointKey,JSON.stringify({mode,region,wave,total,hp,max,weapon,skill,buffs,dash,skillcd}));}catch{}
+}
+function readWaveStart(){
+ try{const s=JSON.parse(localStorage.getItem(checkpointKey));
+ if(!s||!['story','endless'].includes(s.mode)||!Number.isInteger(s.region)||!D.regions[s.region]||!Number.isInteger(s.wave)||s.wave<0||s.wave>D.regions[s.region][3]||!Array.isArray(s.buffs)||!s.buffs.every(x=>Number.isInteger(x)&&D.buffs[x])||!Number.isInteger(s.weapon)||!D.weapons[s.weapon]||!Number.isInteger(s.skill)||(s.skill!==-1&&!D.skills[s.skill])||!Number.isInteger(s.total)||s.total<0||![s.hp,s.max,s.dash,s.skillcd].every(Number.isFinite)||s.hp<=0||s.hp>s.max||s.max>14)return null;
+ return s;}catch{return null;}
+}
+const checkpointMenu=menu;
+menu=function(){checkpointMenu();const s=readWaveStart();if(!s)return;
+ button('接續上次旅程 · '+D.regions[s.region][0],()=>{
+ start(s.mode);region=s.region;wave=s.wave;total=s.total;
+ for(const k of ['hp','max','weapon','skill','buffs','dash','skillcd'])player[k]=s[k];
+ enter();});};
+function clearWaveStart(){if(!new URLSearchParams(location.search).has('debug'))try{localStorage.removeItem(checkpointKey)}catch{}}

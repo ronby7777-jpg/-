@@ -43,6 +43,11 @@ async function main(){
  await test('fireworks use unmarked delayed bursts and trash remains trash in flight',async()=>{await evaluate('region=1;wave=1;enter();presentationSkip();state="play";northFireworks();render(performance.now()/1000)');assert(await evaluate('hazards.every(h=>h.firework)&&hazards.length===4'));await screenshot('v11-fireworks-flight');await evaluate('hazards.forEach(h=>{h.t=0;h.life=.35});shots=[];shoot(500,420,1,0,1,{garbage:true});render(performance.now()/1000)');await screenshot('v11-fireworks-burst');});
  await test('all ten regions and boss art render without errors',async()=>{for(let r=0;r<10;r++){await evaluate('region='+r+';wave=D.regions[region][3];enter();presentationSkip();state="play";invincible=true;for(let i=0;i<30;i++)update(.05);render(performance.now()/1000)');await screenshot('v11-region-'+r);}});
  await test('page shortcut guard cancels delivered shortcuts without system settings',async()=>{assert(await evaluate('state="play";(()=>{const e=new KeyboardEvent("keydown",{code:"KeyW",ctrlKey:true,cancelable:true});window.dispatchEvent(e);return e.defaultPrevented})()'));});
+ await test('reload restores last wave and equipment',async()=>{
+ await evaluate("region=4;wave=2;total=16;player.weapon=5;player.skill=10;enter();presentationSkip();state='play';");
+ await evaluate("state='menu'");await navigate(origin);await click('接續上次旅程');await evaluate('presentationSkip()');
+ assert.deepEqual(await evaluate('[region,wave,total,player.weapon,player.skill]'),[4,2,16,5,10]);
+ });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{
