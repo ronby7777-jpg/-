@@ -11,7 +11,7 @@ const revisionEnter=enter;
 enter=function(){revisionEnter();if(typeof presentation==='undefined'&&region===1&&!boss)makeStreetTraffic();};
 northTraffic=function(dt){for(const lane of regional.traffic){if(lane.axis==='v'&&(lane.x<-80||lane.x>1360))continue;lane.t-=dt;if(lane.t>0)continue;lane.t=rand(.65,1.65)/.9;const kind=pick(['sedan','sedan','taxi','bus','scooter','scooter']),vertical=lane.axis==='v',direction=lane.direction,speed=kind==='scooter'?rand(270,340):kind==='bus'?rand(125,165):rand(185,255);const x=vertical?lane.x:direction>0?-70:1350,y=vertical?(direction>0?130:680):(direction>0?365:435);shots.push({x,y,vx:vertical?0:direction*speed,vy:vertical?direction*speed:0,team:1,r:kind==='scooter'?10:kind==='bus'?24:18,life:12,hit:new Set(),car:true,carVertical:vertical,vehicle:kind,turn:kind==='taxi'&&vertical&&Math.random()<.5,cruise:speed,seed:rand(0,6),age:0});}}
 const revisionProjectiles=updateProjectiles;
-updateProjectiles=function(dt){for(const s of shots)if(s.car&&!s.crashed){s.age+=dt;if(s.turn&&Math.abs(s.y-400)<s.cruise*dt+8){s.turn=false;s.vx=(Math.random()<.5?-1:1)*s.cruise;s.vy=0;s.carVertical=false;}if(s.vehicle==='scooter'){if(s.carVertical)s.vx=Math.sin(s.age*4+s.seed)*35;else s.vy=Math.sin(s.age*4+s.seed)*25;}}resolveTrafficCrashes();revisionProjectiles(dt);};
+updateProjectiles=function(dt){for(const s of shots)if(s.car&&!s.crashed){s.age+=dt;s.bump=Math.max(0,(s.bump||0)-dt);if(s.turn&&Math.abs(s.y-400)<s.cruise*dt+8){s.turn=false;s.vx=(Math.random()<.5?-1:1)*s.cruise;s.vy=0;s.carVertical=false;}if(s.vehicle==='scooter'){if(s.carVertical)s.vx=Math.sin(s.age*4+s.seed)*35;else s.vy=Math.sin(s.age*4+s.seed)*25;}}resolveTrafficCrashes();revisionProjectiles(dt);};
 const revisionBackdrop=backdrop;
 backdrop=function(t){revisionBackdrop(t);if(region!==1||boss)return;rect(40,180,1200,445,'#334151');for(let y of [185,538]){rect(40,y,1200,82,'#7c8586');for(let x=40;x<1240;x+=32){rect(x,y,1,82,'#515e68');rect(x,y+40,32,1,'#a1a79b');}rect(40,y+(y===185?78:0),1200,5,'#d9c19c');}for(let x=330-(world.route?.offset||0);x<1300;x+=650){if(x<-100)continue;rect(x-75,180,150,445,'#334151');for(let y=280;y<530;y+=42)rect(x-2,y,4,22,'#e9c866');for(let side of [-1,1])for(let j=0;j<7;j++)rect(x-66+j*19,side<0?275:510,11,20,'#cbd1c6');for(let y of [252,546]){rect(x+82,y-30,5,34,'#172333');rect(x+77,y-45,15,24,'#172333');circle(x+84,y-38,4,'#e9a852');}}for(let x=50;x<1240;x+=65)rect(x,399,32,3,'#dfc478');text('信義街區 · 注意轉彎計程車與穿梭機車',410,222,17,'#fff0c5');};
 const checkpointKey='taiwan-trip-wave-v1';
@@ -26,7 +26,7 @@ function readWaveStart(){
  return s;}catch{return null;}
 }
 const checkpointMenu=menu;
-menu=function(){checkpointMenu();button('練習模式',practiceMenu);const s=readWaveStart();if(!s)return;
+menu=function(){checkpointMenu();const s=readWaveStart();if(!s)return;
  button('接續上次旅程 · '+D.regions[s.region][0],()=>{
  start(s.mode);region=s.region;wave=s.wave;total=s.total;
  for(const k of ['hp','max','weapon','skill','buffs','dash','skillcd'])player[k]=s[k];
@@ -44,13 +44,13 @@ function practiceMenu(){
  button('返回',menu);
 }
 function resolveTrafficCrashes(){
- const cars=shots.filter(s=>s.car&&s.life>0&&!s.crashed);
+ const cars=shots.filter(s=>s.car&&s.life>0&&!s.crashed&&!(s.bump>0));
  for(let i=0;i<cars.length;i++)for(let j=i+1;j<cars.length;j++){
-  const a=cars[i],b=cars[j];if(a.crashed||b.crashed)continue;
+  const a=cars[i],b=cars[j];if(a.crashed||b.crashed||a.bump>0||b.bump>0)continue;
   const bounds=s=>{const length=s.vehicle==='bus'?39:s.vehicle==='scooter'?20:28,width=s.vehicle==='scooter'?8:16;return s.carVertical?[width,length]:[length,width]};
   const [ax,ay]=bounds(a),[bx,by]=bounds(b);
   if(Math.abs(a.x-b.x)>=ax+bx||Math.abs(a.y-b.y)>=ay+by)continue;
-  const angle=rand(0,Math.PI*2);
-  [a,b].forEach((s,k)=>{const dir=angle+k*Math.PI;s.crashed=true;s.spin=rand(4,8)*(k?-1:1);s.vx=Math.cos(dir)*275;s.vy=Math.sin(dir)*275;s.life=1;});
+  const mass={scooter:1,sedan:4,taxi:4,bus:12};const ma=mass[a.vehicle]||4,mb=mass[b.vehicle]||4;const angle=Math.atan2(a.y-b.y,a.x-b.x)+rand(-.45,.45);
+  [a,b].forEach((s,k)=>{const dir=angle+k*Math.PI;const ratio=k?ma/mb:mb/ma;if(ratio<.7){s.bump=.55;s.x+=Math.cos(dir)*6;s.y+=Math.sin(dir)*6;return;}const impulse=230*Math.sqrt(Math.min(4,ratio));s.crashed=true;s.spin=rand(4,8)*(k?-1:1);s.vx=Math.cos(dir)*impulse;s.vy=Math.sin(dir)*impulse;s.life=1;});
  }
 }

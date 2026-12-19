@@ -60,6 +60,23 @@ async function main(){
  await test('supplied local meme audio decodes',async()=>{
  assert(await evaluate("(async()=>{const ac=new OfflineAudioContext(1,44100,44100);const buf=await (await fetch(DATA.voices.cry.src)).arrayBuffer();return (await ac.decodeAudioData(buf)).duration>0})()"));
  });
+ await test('Chiayi clears by either exit or final enemy and generates traversable slopes',async()=>{
+ for(const exit of [true,false]){
+ await evaluate("start('practice');region=5;wave=0;enter();presentationSkip();state='play';");
+ assert(await evaluate('world.hills.length>2&&world.route.length>3000'));
+ await evaluate(exit?"world.route.offset=world.route.maxOffset;player.x=WORLD.finishX;remaining=4;update(.01)":"remaining=0;enemies=[];update(.01)");
+ assert.equal(await evaluate('state'),'stageclear');
+ }
+ });
+ await test('boss victory shows sunrise then descent; bus stays on course after hitting scooter',async()=>{
+ await evaluate("region=5;wave=3;enter();presentationSkip();state='play';complete()");
+ assert.equal(await evaluate('presentation.scene.kind'),'sunrise-view');await evaluate('render(1);presentationSkip()');assert.equal(await evaluate('presentation.scene.kind'),'descent');
+ assert(await evaluate("shots=['bus','scooter'].map((vehicle,i)=>({vehicle,x:300+i,y:400,car:true,team:1,life:3,vx:180,vy:0}));resolveTrafficCrashes();!shots[0].crashed&&shots[1].crashed&&Math.hypot(shots[1].vx,shots[1].vy)>300"));
+ });
+ await test('briefcase emits cash without a target and tetrapods animate before impact',async()=>{
+ await evaluate("region=4;wave=0;enter();presentationSkip();state='play';player.weapon=6;attack();enemies=[{x:350,y:400,r:14,hp:5,kind:'pistol',t:2}];player.skill=8;skill();render(2)");
+ assert(await evaluate("feedback.events.some(e=>e.kind==='cash')&&hazards.some(h=>h.tetrapod&&h.t>0)"));
+ });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{

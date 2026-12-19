@@ -63,7 +63,7 @@ function drawPresentationActor(e,kind=e.kind||'player',atTime=presentation.time)
   if(kind==='police-baton')presentationWeapon(x,y,3,direction,e.attackLock>0?(e.attackLock<.22?.7:.2):0);
   if(kind==='grenade')circle(x+15,y,6,'#839263');
   if(kind==='tourist'){rect(x-12,y-27,24,5,'#ddc187');rect(x+11,y-6,7,11,'#c5d6bd')}
-  if(kind==='iron'){rect(x-11,y-21,22,12,'#bac7ba');rect(x-7,y-18,14,3,'#466069');rect(x-18,y-7,8,24,'#829c9a');rect(x+10,y-7,8,24,'#829c9a')}
+  
 }
 function presentationBoss(index,e,t=presentation.time,assembly=1) {
   const x=e.x,y=e.y-(index===0&&e.action?.kind==='stomp'?Math.sin(clamp(1-e.action.t/2,0,1)*Math.PI)*90:0),hit=e.glow>0,ink=hit?'#fff0c5':null;
@@ -92,11 +92,11 @@ const presentationCaptions=[
  ['穿越車陣，朝城市最高處前進。','抬頭一看，台北 101 站了起來。'],
  ['租一顆貢丸，跟著風出發！','巨大的貢丸從後方滾了過來！'],
  ['「護照呢？」哨音從山路另一頭傳來。','DT561 駛出車庫，鐵道環繞整座園區。'],
- ['東泉的香氣裡，藏著街頭的危機。','黑衣人的老大，已經等候多時。'],
- ['沿著山徑，走向阿里山車站。','搭上小火車，趕赴雲海上的日出。'],
+ ['東泉的香氣裡，藏著街頭的危機。','8+9 們讓開了一條路。'],
+ ['沿著山徑，走向阿里山車站。','小火車進站，登上祝山線。'],
  ['安平的空氣很甜，先準備一瓶水。',''],
  ['愛河的陽光燦爛，陰影是旅途的朋友。','愛河旅人，悠閒地揮了揮手。'],
- ['左側是山，右側是海；先留意腳下。','黑色海龍，從海崖邊升起。'],
+ ['左側是山，右側是海；先留意腳下。','海面中央，浪花忽然分開。'],
  ['搭船上岸，最後一站是金門。','雙刀出鞘，風獅爺守住最後的路口。']
 ];
 function presentationScene(regionIndex,bossScene,waveIndex) {
@@ -109,14 +109,14 @@ function presentationPanel(ending=false) {
 }
 function presentationRestorePanel(){panel.style.background='';panel.style.justifyContent='';panel.style.alignItems='';panel.style.padding=''}
 function presentationSkip(){const s=presentation.scene;if(!s)return;if(s.kind==='wipe'){finishSceneWipe();return;}s.age=s.duration;s.active=false;
-  if(s.kind==='descent'){const resume=s.resume;presentation.scene=null;presentationRestorePanel();state='play';resume();return;}
+  if(s.kind==='sunrise-view'){presentation.scene={...s,kind:'descent',age:0,duration:4,active:true};return;}if(s.kind==='descent'){const resume=s.resume;presentation.scene=null;presentationRestorePanel();state='play';resume();return;}
   if(s.kind==='ending'){ui('');presentationPanel(true);button('返回選單',()=>{presentation.scene=null;presentationRestorePanel();menu()})}
   else if(state==='transition'){presentationRestorePanel();ui(`<small>第 ${region+1} 站 / 10</small><h1>${D.regions[region][0]}</h1><p>${boss?D.regions[region][1]:'第 '+(wave+1)+' 波'}</p>`);button('出發',()=>{presentation.scene=null;state='play';ui('')})}
 }
 enter=function(){beginSceneWipe()};
-complete=function(){if(state==='play'&&region===5&&boss){state='transition';keys={};presentation.scene={kind:'descent',region:5,age:0,duration:5,active:true,resume:()=>presentationPreviousComplete()};ui('');presentationPanel();button('略過演出',presentationSkip);SOUND.cue('victory');return;}const ending=state==='play'&&region===9&&!!boss&&mode==='story';presentationPreviousComplete();if(ending&&state==='win'){presentation.scene={kind:'ending',region:9,age:0,duration:7,active:true};ui('');presentationPanel(true);button('略過演出',presentationSkip)}};
+complete=function(){if(state==='play'&&region===5&&boss){state='transition';keys={};presentation.scene={kind:'sunrise-view',region:5,age:0,duration:3.2,active:true,resume:()=>presentationPreviousComplete()};ui('');presentationPanel();button('略過演出',presentationSkip);SOUND.cue('victory');return;}const ending=state==='play'&&region===9&&!!boss&&mode==='story';presentationPreviousComplete();if(ending&&state==='win'){presentation.scene={kind:'ending',region:9,age:0,duration:7,active:true};ui('');presentationPanel(true);button('略過演出',presentationSkip)}};
 function presentationStep(dt){dt=clamp(dt,0,.05);if(document.hidden)return;presentation.time+=dt;if(state==='play'){for(const p of presentation.motes)p.age+=dt;presentation.motes=presentation.motes.filter(p=>p.age<p.life)}
- const s=presentation.scene;if(!s?.active)return;if(((s.kind==='entrance'||s.kind==='wipe'||s.kind==='descent')&&state!=='transition')||(s.kind==='ending'&&state!=='win')){s.active=false;return}s.age=Math.min(s.duration,s.age+dt);if(s.kind==='wipe'&&s.age>=.7&&!s.loaded)loadWipeScene(s);if(s.age>=s.duration){if(s.kind==='wipe'&&(wave===0||boss)){presentation.scene=presentationScene(region,!!boss,wave);ui('');presentationPanel();button('略過演出',presentationSkip);}else presentationSkip();}
+ const s=presentation.scene;if(!s?.active)return;if(((s.kind==='entrance'||s.kind==='wipe'||s.kind==='descent'||s.kind==='sunrise-view')&&state!=='transition')||(s.kind==='ending'&&state!=='win')){s.active=false;return}s.age=Math.min(s.duration,s.age+dt);if(s.kind==='wipe'&&s.age>=.7&&!s.loaded)loadWipeScene(s);if(s.age>=s.duration){if(s.kind==='wipe'&&(wave===0||boss)){presentation.scene=presentationScene(region,!!boss,wave);ui('');presentationPanel();button('略過演出',presentationSkip);}else presentationSkip();}
 }
 function presentationBoat(x,y,t){rect(x-90,y,180,15,'#d4bc8b');rect(x-70,y+15,140,18,'#496d78');rect(x-30,y-40,80,40,'#d9d7bb');rect(x-20,y-29,16,14,'#53818a');rect(x+7,y-29,16,14,'#53818a');rect(x+34,y-29,10,14,'#53818a');rect(x-5,y-65,5,25,'#c3ac7a');for(let i=0;i<4;i++)rect(x-120-i*25,y+34+Math.sin(t*6+i)*3,18,3,'#b9d4c2')}
 function presentationEntrance(s){const u=clamp(s.age/s.duration,0,1),ease=u*u*(3-2*u),r=s.region;
@@ -125,19 +125,20 @@ function presentationEntrance(s){const u=clamp(s.age/s.duration,0,1),ease=u*u*(3
  text(presentationCaptions[r][s.boss?1:0],180,665,24,'#f0e6c5');
  if(s.wave>0&&!s.boss){text(`第 ${s.wave+1} 波`,520,385,40,'#f4dfae');return}
  if(s.boss){
-   if(r===5){for(let i=0;i<3;i++){rect(150+ease*850-i*100,420-ease*120,85,42,'#af6a53');for(let j=0;j<3;j++)rect(160+ease*850-i*100+j*23,426-ease*120,14,14,'#e1d0a3')}circle(780,240-ease*80,42,'#f2cf88');for(let i=0;i<7;i++)rect(i*190+ease*80,470+i%2*40,240,30,'#d5e4d2aa')}
+   if(r===5){for(let i=0;i<3;i++){rect(150+ease*850-i*100,420-ease*120,85,42,'#af6a53');for(let j=0;j<3;j++)rect(160+ease*850-i*100+j*23,426-ease*120,14,14,'#e1d0a3')}for(let i=0;i<7;i++)rect(i*190+ease*80,470+i%2*40,240,30,'#d5e4d2aa')}
    else if(r===0)presentationBoss(0,{x:740,y:430,glow:0},presentation.time,ease);
    else if(r===1)presentationBoss(1,{x:740,y:540-ease*110,glow:0});
    else if(r===2){for(let i=0;i<5;i++){circle(580+i*85,470,30,'#ba9b73');if(ease>.3+i*.1){rect(570+i*85,440,14,14,'#d9bd8e');rect(590+i*85,486,10,10,'#d9bd8e')}}presentationBoss(2,{x:1280-ease*650,y:390,glow:0})}
    else if(r===3)presentationBoss(3,{x:1350-ease*650,y:410,glow:0});
-   else if(r===8)presentationBoss(8,{x:1040,y:650-ease*230,glow:0});
+   else if(r===8){seaSurface(presentation.time,550);ctx.save();ctx.translate(900,400);ctx.scale(.12+.88*ease,.12+.88*ease);presentationBoss(8,{x:0,y:0});ctx.restore();for(let i=0;i<8;i++){const a=i*Math.PI/4;rect(900+Math.cos(a)*100*ease,415+Math.sin(a)*36*ease,18,4,'#d4f1e6');}}
+   else if(r===4){const cx=1180-400*Math.min(1,u*2);ctx.save();ctx.translate(cx,430);ctx.scale(2,2);drawVehicle({x:0,y:0,vx:-1,vy:0,vehicle:'sedan'});ctx.restore();if(u>.4){rect(cx-30,433,28,23,'#252d3c');presentationBoss(4,{x:cx-25-Math.max(0,u-.4)*145,y:435+Math.min(1,(u-.4)*3)*35});}}
    else presentationBoss(r,{x:950-ease*220,y:420,glow:0,t:2,hot:0,boost:0});
    presentationHuman(350,500,'#7bc3a6','up',0,1.3,'#304e52',true);
  }else if(r===0){rect(170,260,180,235,'#a89073');rect(225,355,70,140,'#344e56');rect(290,355,5,140,'#c8b28a');rect(285,415,5,5,'#dfbf76');presentationHuman(260+ease*230,480,'#7bc3a6','right',Math.sin(u*24)*2,1.3,'#304e52',true)}
  else if(r===2){circle(360+ease*360,460,58,'#c9aa7d');presentationHuman(360+ease*360,440,'#7bc3a6','right',0,1.3,'#304e52',true);text('貢丸出租',140,320,25,'#f0dab0')}
  else if(r===3){circle(200,470,45,'#c5a77c');presentationHuman(300+ease*300,450,'#7bc3a6','right',Math.sin(u*25)*3,1.3,'#304e52',true);for(let i=0;i<3;i++)presentationHuman(100+ease*240-i*50,400+i*25,'#586f92','right',Math.sin(u*25)*2,1.2);text('護照呢？',150,310,24,'#f4db98')}
  else if(r===9){rect(0,360,1280,230,'#497d8b');rect(900,360,380,230,'#ab9a7e');presentationBoat(180+ease*650,450,presentation.time);presentationHuman(800+Math.max(0,ease-.8)*500,420,'#7bc3a6','right',0,1.2,'#304e52',true)}
- else {presentationHuman(220+ease*570,440,'#7bc3a6','right',Math.sin(u*28)*2,1.3,'#304e52',true);if(r===6){rect(840,400,25,42,'#a1cfcc');rect(845,390,15,10,'#c6dac6')}if(r===5){for(let i=0;i<7;i++)rect(i*180,500-i%2*15,120,8,'#cab58b')}if(r===8){for(let i=0;i<4;i++)rect(950+i*45,320+ease*120,24,24,'#7f8e85')}}
+ else if(r===1){for(let i=0;i<4;i++)drawVehicle({x:300+i*190,y:210+(u*530+i*100)%390,vx:0,vy:1,vehicle:['bus','taxi','scooter','sedan'][i]});presentationHuman(150+ease*500,495,'#7bc3a6','right',Math.sin(u*24)*2,1.3,'#304e52',true);}else if(r===7){presentationBoat(220+ease*560,430,u);presentationHuman(250+ease*560,408,'#7bc3a6','right',0,1.3,'#304e52',true);}else {presentationHuman(220+ease*570,440,'#7bc3a6','right',Math.sin(u*28)*2,1.3,'#304e52',true);if(r===6){rect(840,400,25,42,'#a1cfcc');rect(845,390,15,10,'#c6dac6')}if(r===5){for(let i=0;i<7;i++)rect(i*180,500-i%2*15,120,8,'#cab58b')}if(r===8){for(let i=0;i<4;i++)rect(950+i*45,320+ease*120,24,24,'#7f8e85')}}
  const fade=u<.13?1-u/.13:u>.9?(u-.9)/.1:0;if(fade>0)rect(0,180,1280,445,`rgba(13,32,42,${fade*.7})`);
 }
 function presentationEnding(s){const t=Math.min(s.age,s.duration),lift=clamp((t-2.5)/2,0,1);
@@ -161,10 +162,10 @@ render=function(time){const dt=presentation.lastTime===null?0:Math.max(0,time-pr
  presentation.wasMoving=!!(keys[binding.up]||keys[binding.down]||keys[binding.left]||keys[binding.right]);
  if(state==='menu'){presentationMap(presentation.time);return}
  const scene=presentation.scene;
- if(scene?.active&&state==='transition'){if(scene.kind!=='wipe'||scene.loaded)backdrop(time);if(scene.kind==='descent')presentationDescent(scene);else if(scene.kind==='wipe')drawSceneWipe(scene);else presentationEntrance(scene);drawFeedbackCaption();return}
+ if(scene?.active&&state==='transition'){if(scene.kind!=='wipe'||scene.loaded)backdrop(time);if(scene.kind==='sunrise-view')showSunrise(scene.age/scene.duration);else if(scene.kind==='descent')presentationDescent(scene);else if(scene.kind==='wipe')drawSceneWipe(scene);else presentationEntrance(scene);drawFeedbackCaption();return}
  presentationPreviousRender(time);
  if(scene?.kind==='ending'&&state==='win'){presentationEnding(scene);return}
- if(scene?.active&&state==='transition'){if(scene.kind==='descent')presentationDescent(scene);else presentationEntrance(scene);drawFeedbackCaption();return}
+ if(scene?.active&&state==='transition'){if(scene.kind==='sunrise-view')showSunrise(scene.age/scene.duration);else if(scene.kind==='descent')presentationDescent(scene);else presentationEntrance(scene);drawFeedbackCaption();return}
  if(!player||['settings','bind'].includes(state))return;
  // journey.js adds legacy colour accents; redraw actors to keep one coherent sprite.
  for(const e of enemies)drawPresentationActor(e);
@@ -175,4 +176,4 @@ render=function(time){const dt=presentation.lastTime===null?0:Math.max(0,time-pr
  if(boss?.defenseTime>0)text(boss.defenseMessage,boss.x-30,boss.y-85,18,'#efda9f');
 };
 
-function presentationDescent(s){const u=clamp(s.age/s.duration,0,1);rect(0,0,1280,720,'#658d94');circle(940,190-u*80,62,'#f4d592');for(let i=0;i<6;i++){ctx.fillStyle=i%2?'#345e61':'#477777';ctx.beginPath();ctx.moveTo(i*250-150,560);ctx.lineTo(i*250+70,250+i%2*60);ctx.lineTo(i*250+330,560);ctx.fill();}for(let i=0;i<6;i++)rect(i*240+(s.age*14)%120,340+i%2*70,270,35,'#d9e5d9bb');const x=920-u*650,y=410+u*150;rect(x-150,y+25,340,8,'#c6b48e');for(let i=0;i<3;i++){rect(x-i*85,y-14,75,38,'#af6a53');for(let j=0;j<3;j++)rect(x-i*85+7+j*22,y-9,14,13,'#e4d5ab');circle(x-i*85+12,y+25,7,'#253f46');circle(x-i*85+61,y+25,7,'#253f46');}text('日出之後，帶著山上的光下山。',320,120,30,'#fff0c9');text('下一站：台南安平',485,620,24,'#fff0c9');}
+function presentationDescent(s){const u=clamp(s.age/s.duration,0,1);rect(0,0,1280,720,'#658d94');for(let i=0;i<6;i++){ctx.fillStyle=i%2?'#345e61':'#477777';ctx.beginPath();ctx.moveTo(i*250-150,560);ctx.lineTo(i*250+70,250+i%2*60);ctx.lineTo(i*250+330,560);ctx.fill();}for(let i=0;i<6;i++)rect(i*240+(s.age*14)%120,340+i%2*70,270,35,'#d9e5d9bb');const x=920-u*650,y=410+u*150;rect(x-150,y+25,340,8,'#c6b48e');for(let i=0;i<3;i++){rect(x-i*85,y-14,75,38,'#af6a53');for(let j=0;j<3;j++)rect(x-i*85+7+j*22,y-9,14,13,'#e4d5ab');circle(x-i*85+12,y+25,7,'#253f46');circle(x-i*85+61,y+25,7,'#253f46');}text('日出之後，帶著山上的光下山。',320,120,30,'#fff0c9');text('下一站：台南安平',485,620,24,'#fff0c9');}

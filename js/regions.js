@@ -214,7 +214,7 @@ bossAction=function(dt){
   }
   if(region===0&&!boss.action){advance(boss,player,24,dt);if(dist(boss,player)<boss.r+12)hurt();}
   if(boss.action){const action=boss.action;if(action.kind==='stomp'&&action.t>1){action.x=player.x;action.y=player.y;}boss.action.t-=dt;if(action.kind==='stomp'&&action.t<=1&&!action.locked){action.locked=true;warning(action.x,action.y,70,Math.max(.01,action.t));}if(boss.action.t<=0){
-    if(boss.action.kind==='stomp'){boss.x=boss.action.x;boss.y=boss.action.y;}
+    if(boss.action.kind==='stomp'){boss.x=boss.action.x;boss.y=boss.action.y;boss.landed=clock;}
     if(boss.action.kind==='cake'&&Math.random()<.25)foods.push({x:boss.action.x,y:boss.action.y,life:15,half:true});
     boss.action=null;
   }return;}

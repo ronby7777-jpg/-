@@ -18,7 +18,7 @@ function drawLocalFood(f){
  else if(region===7){rect(x-1,y-5,3,24,'#c6a371');rect(x-9,y-11,18,17,'#b78068');for(let i=0;i<3;i++)rect(x-10+i*7,y+5,3,8,'#b78068');}
  else if(region===8){circle(x,y,12,'#f0e6c6');rect(x-4,y-12,8,4,'#d3c4a7');}
  else {rect(x-11,y-10,22,20,region===4?'#cc9b53':'#dfbe72');for(let i=0;i<3;i++)rect(x-8+i*6,y-7,3,13,'#ad8249');}
- text(DATA.regions[region][6]+(f.half?' · 半心':' · 一心'),x-42,y+29,12,'#fff0c4');
+ text(DATA.regions[region][6],x-42,y+29,12,'#fff0c4');
 }
 function cannonPose(c){const offset=c.age<1?(1-c.age)*85:c.exit>1.5?(c.exit-1.5)*85:0;
  const x=c.x+(c.side===2?-offset:c.side===3?offset:0),y=c.y+(c.side===0?-offset:c.side===1?offset:0);
@@ -56,11 +56,11 @@ hurt=function(...args){const hp=player.hp,shield=player.shield,revive=player.ski
 skill=function(){const cd=player.skillcd,id=player.skill;feedbackSkill();if(player.skillcd>cd||id>=0&&player.skill===-1){SOUND.cue('skill');feedback.events.push({x:player.x,y:player.y,t:.5,max:.5,kind:'skill'});}};
 function drawReleaseFeedback(){
  ctx.save();ctx.beginPath();ctx.rect(B.l,B.t,B.r-B.l,B.b-B.t);ctx.clip();
- const action=boss?.action;if(action?.kind==='stomp'&&action.t>1){circle(action.x,action.y,70,'#152b4680');text('陰影追蹤中',action.x-45,action.y-75,16);}
- const w=boss?.chargeWarning;if(w){ctx.strokeStyle='#ffdf8bbb';ctx.lineWidth=w.width;ctx.beginPath();ctx.moveTo(w.x,w.y);ctx.lineTo(w.ex,w.ey);ctx.stroke();text('衝鋒 '+w.t.toFixed(1)+' 秒',w.x-55,w.y-80,18);}
- for(const h of hazards){if(h.t>0||h.firework)continue;if(h.friendly){rect(h.x-12,h.y-25,24,48,'#69d7bc');rect(h.x-25,h.y-12,50,24,'#9be6c6');}else if(h.w&&region===1){for(let x=h.x+40;x<h.x+h.w;x+=90){rect(x,h.y+h.h/2-15,28,30,'#d7ab72');rect(x+4,h.y+h.h/2-12,20,5,'#f5da91');}}else if(region===8){rect(h.x-20,h.y-20,40,40,'#84958d');rect(h.x-14,h.y-15,22,10,'#aab4a0');}}
+ const action=boss?.action;if(action?.kind==='stomp'&&action.t>1){circle(action.x,action.y,70,'#152b4680');}
+ const w=boss?.chargeWarning;if(w){ctx.strokeStyle='#ffdf8bbb';ctx.lineWidth=w.width;ctx.beginPath();ctx.moveTo(w.x,w.y);ctx.lineTo(w.ex,w.ey);ctx.stroke();}
+ for(const h of hazards){if(h.t>0||h.firework)continue;if(h.tetrapod)continue;if(h.friendly){rect(h.x-12,h.y-25,24,48,'#69d7bc');rect(h.x-25,h.y-12,50,24,'#9be6c6');}else if(h.w&&region===1){for(let x=h.x+40;x<h.x+h.w;x+=90){rect(x,h.y+h.h/2-15,28,30,'#d7ab72');rect(x+4,h.y+h.h/2-12,20,5,'#f5da91');}}else if(region===8){rect(h.x-20,h.y-20,40,40,'#84958d');rect(h.x-14,h.y-15,22,10,'#aab4a0');}}
  for(const h of journey.effects)if(h.wait<=0&&!h.owner&&region===4&&h.shape==='circle'){rect(h.x-11,h.y-28,22,54,'#8e95a3');rect(h.x-27,h.y-11,54,22,'#a6acb5');}
- for(const e of feedback.events){const k=1-e.t/e.max;ctx.globalAlpha=1-k;if(e.kind==='dash'){for(let i=0;i<5;i++){const f=i/4;rect(e.x+(e.ex-e.x)*f-6,e.y+(e.ey-e.y)*f-10,12,20,'#a9e6d5');}}else{ctx.strokeStyle=e.kind==='hit'?'#f3b299':'#a7e9da';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,18+k*36,0,Math.PI*2);ctx.stroke();if(e.kind==='shield'||e.kind==='revive')text(e.kind==='shield'?'護盾破裂':'復活',e.x-36,e.y-42-k*12,16);}}ctx.globalAlpha=1;
+ for(const h of hazards)if(h.tetrapod)drawFallingBlock(h);for(const e of feedback.events){const k=1-e.t/e.max;if(e.kind==='cash'){drawCash(e,k);continue;}ctx.globalAlpha=1-k;if(e.kind==='dash'){for(let i=0;i<5;i++){const f=i/4;rect(e.x+(e.ex-e.x)*f-6,e.y+(e.ey-e.y)*f-10,12,20,'#a9e6d5');}}else{ctx.strokeStyle=e.kind==='hit'?'#f3b299':'#a7e9da';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,18+k*36,0,Math.PI*2);ctx.stroke();if(e.kind==='shield'||e.kind==='revive')text(e.kind==='shield'?'護盾破裂':'復活',e.x-36,e.y-42-k*12,16);}}ctx.globalAlpha=1;
  if(hitboxes){ctx.lineWidth=1;ctx.strokeStyle='#79f4e1';for(const e of [player,...combatTargets()]){ctx.beginPath();ctx.arc(e.x,e.y,e===player?12:e.r||14,0,Math.PI*2);ctx.stroke();}ctx.strokeStyle='#d5b3ff';for(const s of shots){ctx.beginPath();ctx.arc(s.x,s.y,(s.r||5)+(s.team?12:0),0,Math.PI*2);ctx.stroke();}for(const s of world.solids)ctx.strokeRect(s.x,s.y,s.w,s.h);for(const p of platforms)if(region===2){ctx.beginPath();ctx.arc(p.x,p.y,p.r-10,0,Math.PI*2);ctx.stroke();}}
  ctx.restore();
 }
