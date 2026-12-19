@@ -92,18 +92,31 @@ function startSunGrid(variant){
 }
 function startSunClouds(){
  // One reachable refuge starts near the player. The warning and live zones share positions.
- const a={x:clamp(player.x,145,1135),y:clamp(player.y,285,520),r:88};
- const b={x:a.x<640?960:320,y:rand(300,500),r:88};
- journey.sunset={warn:3,time:7,zones:[a,b].map(z=>({...z,vx:pick([-1,1])*rand(15,28),vy:pick([-1,1])*rand(10,22)}))};
+ const zones=[];
+ const count=Math.floor(rand(3,6));
+ for(let i=0;i<count;i++){
+  const r=rand(50,82);
+  zones.push({lobes:Math.floor(rand(3,7)),phase:rand(0,Math.PI*2),stretch:rand(.75,1.25),x:i?rand(145,1135):clamp(player.x,145,1135),y:i?rand(285,520):clamp(player.y,285,520),r,vx:pick([-1,1])*rand(18,40),vy:pick([-1,1])*rand(12,28)});
+ }
+ journey.sunset={warn:3,time:7,zones};
 }
 function sunrise(dt){
+ boss.solarTimer=(boss.solarTimer??2)-dt;
+ if(boss.solarTimer<=0){
+  boss.solarTimer=rand(1.5,2.3);
+  const center=rand(.4,Math.PI-.4);
+  for(let i=-3;i<=3;i++){
+   const angle=clamp(center+i*.13,.1,Math.PI-.1);
+   shoot(640,60,Math.cos(angle),Math.sin(angle),1,{solar:true,r:5,vx:Math.cos(angle)*205,vy:Math.sin(angle)*205});
+  }
+ }
  if(clock>=120){complete();return}boss.t-=dt;
  if(boss.t<=0&&!journey.sunset&&!journey.effects.some(h=>h.wait>0||!h.done)){
   const clouds=boss.phase++%2;boss.t=clouds?11:4.5;
   if(clouds)startSunClouds();else startSunGrid(Math.floor(rand(0,3)));
  }
  const cloud=journey.sunset;
- if(cloud){cloud.warn-=dt;if(cloud.warn<=0){cloud.time-=dt;for(const z of cloud.zones){z.x+=z.vx*dt;z.y+=z.vy*dt;if(z.x<145||z.x>1135){z.x=clamp(z.x,145,1135);z.vx*=-1}if(z.y<285||z.y>520){z.y=clamp(z.y,285,520);z.vy*=-1}}if(!cloud.zones.some(z=>dist(z,player)<z.r-12))hurt();if(cloud.time<=0){journey.sunset=null;boss.t=Math.max(boss.t,1)}}}
+ if(cloud){cloud.warn-=dt;if(cloud.warn<=0){cloud.time-=dt;for(const z of cloud.zones){z.x+=z.vx*dt;z.y+=z.vy*dt;if(z.x<145||z.x>1135){z.x=clamp(z.x,145,1135);z.vx*=-1}if(z.y<285||z.y>520){z.y=clamp(z.y,285,520);z.vy*=-1}}if(!cloud.zones.some(z=>inCloudOpening(z,player)))hurt();if(cloud.time<=0){journey.sunset=null;boss.t=Math.max(boss.t,1)}}}
 }
 function teleportKick(){const actor=boss;const side=player.x<640?1:-1;const landing={x:clamp(player.x+side*58,70,1210),y:clamp(player.y,210,590)};const shape={shape:'circle',x:player.x,y:player.y,r:45};actor.actionLock=.65;telegraph({...shape,label:'踢擊'},.55,()=>{if(actor!==boss||actor.hp<=0)return;actor.x=landing.x;actor.y=landing.y;actor.grin=.6;if(insideShape(player,shape))hurt(enemyDamage(actor))})}
 function tsunamiWarning(){
@@ -154,7 +167,7 @@ backdrop=function(t){earlierBackdrop(t);
  if(region===5&&!boss){rect(40,350,1200,80,'#9b8870');text('阿里山山徑 · 第 '+(wave+1)+' 段',470,230,20)}
  if(region===6){for(const s of journey.syrup)circle(s.x,s.y,s.r,'#ab795b99');for(const c of journey.clouds)circle(c.x,c.y,c.r,'#fff2ea70');text('向右前進 · 水瓶可喝兩次',440,230,19)}
  ctx.save();ctx.beginPath();ctx.rect(B.l,B.t,B.r-B.l,B.b-B.t);ctx.clip();for(const h of journey.effects){drawShape(h,h.wait>0?'#ffd17a66':'#f77d5cbb');if(h.wait>0)text(h.label||'!',h.x,h.y,18)}ctx.restore();
- const cloud=journey.sunset;if(cloud){rect(40,180,1200,445,cloud.warn>0?'#e8eee74a':'#e8eee7aa');for(const z of cloud.zones){circle(z.x,z.y,z.r,'#31586dd9');text('安全區',z.x-28,z.y+5,17,'#fff2c4')}text(cloud.warn>0?'雲海即將覆蓋':'跟隨安全區移動',500,225,20)}
+ const cloud=journey.sunset;if(cloud){rect(40,180,1200,445,cloud.warn>0?'#e8eee74a':'#e8eee7aa');for(const z of cloud.zones){drawCloudOpening(z);text('安全區',z.x-28,z.y+5,17,'#fff2c4')}text(cloud.warn>0?'雲海即將覆蓋':'跟隨安全區移動',500,225,20)}
  for(const c of journey.cannons)drawCannon(c);
 };
 render=function(t){earlierRender(t);if(!player||state==='menu'||state==='settings'||state==='bind')return;for(const e of enemies){if(e.kind==='mosquito'){rect(e.x-14,e.y-16,28,3,'#d9e1d0');rect(e.x-2,e.y-20,4,22,'#403c4b')}if(e.kind==='turkey'){circle(e.x,e.y,17,'#975640');rect(e.x-10,e.y-25,20,12,'#d48057')}if(e.kind==='iron')rect(e.x-18,e.y-23,36,35,'#96acac');if(e.kind==='lotus'){circle(e.x,e.y-15,15,'#af91b1');circle(e.x,e.y-15,5,'#e5d496')}if(e.kind?.includes('lion')){rect(e.x-15,e.y-22,30,24,'#a7a58c');rect(e.x-10,e.y-18,5,5,'#273a40');rect(e.x+5,e.y-18,5,5,'#273a40')}}
@@ -162,3 +175,20 @@ render=function(t){earlierRender(t);if(!player||state==='menu'||state==='setting
 };
 
 function riverMoneyVolley(e){const pattern=(e.moneyPattern||0)%3;e.moneyPattern=pattern+1;if(pattern===0)aimBurst(e,7,Math.PI/3,180);else if(pattern===1){const a=angleTo(e,player);for(let i=0;i<6;i++)shoot(e.x,e.y,Math.cos(a),Math.sin(a),1,{vx:Math.cos(a)*180,vy:Math.sin(a)*180,delay:i*.12});}else circleVolley(e,12);}
+
+function cloudEdge(zone,angle){
+ return zone.r*(1+.16*Math.sin(angle*zone.lobes+zone.phase)+.07*Math.cos(angle*3-zone.phase));
+}
+function inCloudOpening(zone,actor){
+ const dx=(actor.x-zone.x)/zone.stretch,dy=actor.y-zone.y;
+ return Math.hypot(dx,dy)+10<cloudEdge(zone,Math.atan2(dy,dx));
+}
+function drawCloudOpening(zone){
+ ctx.beginPath();
+ for(let i=0;i<=64;i++){
+  const a=i*Math.PI/32,r=cloudEdge(zone,a);
+  const x=zone.x+Math.cos(a)*r*zone.stretch,y=zone.y+Math.sin(a)*r;
+  if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ }
+ ctx.closePath();ctx.fillStyle='#31586dd9';ctx.fill();ctx.strokeStyle='#c0d9d8';ctx.lineWidth=2;ctx.stroke();
+}

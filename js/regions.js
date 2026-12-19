@@ -220,7 +220,7 @@ bossAction=function(dt){
   }return;}
   if(boss.t>0)return;const phase=boss.phase++%4;boss.t=3;
   if(region===0){if(phase%2===0){boss.action={kind:'stomp',x:player.x,y:player.y,t:2,locked:false};}
-    else fireAt(boss,260,{bounce:2,r:13});
+    else fireAt(boss,225,{bounce:2,r:28,container:true});
   }else{
     if(phase===0)northFireworks();
     if(phase===1)warning(40+Math.floor(rand(0,3))*400,180,0,2.5,{w:400,h:445,damage:4});

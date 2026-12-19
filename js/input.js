@@ -2,7 +2,7 @@
 // Keyboard input never captures the desktop pointer.
 const pointerAim={x:640,y:360,active:false};
 function updatePointerAim(){if(player?.skill!==10||!pointerAim.active)return;const dx=pointerAim.x-player.x,dy=pointerAim.y-player.y,n=Math.hypot(dx,dy);if(n>2)player.face={x:dx/n,y:dy/n};}
-function pageShortcut(e){return (e.ctrlKey||e.metaKey)&&['KeyW','KeyR','KeyT','KeyN','KeyL','KeyD','KeyS','KeyP','KeyF','Tab','Equal','Minus','Digit0'].includes(e.code)||e.altKey&&['ArrowLeft','ArrowRight','F4','Home'].includes(e.code)||e.code==='F5';}
+function pageShortcut(e){return (e.ctrlKey||e.metaKey)&&['KeyW','KeyR','KeyT','KeyN','KeyL','KeyD','KeyS','KeyP','KeyF','Tab','Equal','Minus','Digit0','PageUp','PageDown','F4',...Array.from({length:9},(_,i)=>'Digit'+(i+1))].includes(e.code)||e.altKey&&['ArrowLeft','ArrowRight','F4','Home'].includes(e.code)||['F5','BrowserBack','BrowserForward','BrowserHome','Backspace'].includes(e.code);}
 window.addEventListener('keydown',e=>{
  const active=!!player&&!['menu','settings','bind','win','dead'].includes(state);
  if(active&&pageShortcut(e)){e.preventDefault();e.stopPropagation?.();return;}

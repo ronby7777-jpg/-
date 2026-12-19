@@ -9,7 +9,7 @@ window.DATA={regions:[
 DATA.weaponDesc=['向前揮擊；消除前方敵彈，無法攔車','每次按下發射一彈，沒有射擊冷卻','命中或飛行 260 距離後爆炸，範圍 80','向前揮擊，把敵彈打回去','短距離揮砍，10% 機率發射爆炸砲彈','每次連射三發，穿透敵人且每發各命中一次','以自身為中心攻擊周圍敵人','射出可在邊界反彈一次的彈丸'];
 DATA.skillDesc=['額外一次閃現，與 E 各自計算冷卻','僅苗栗可用；遣散現有警察後消耗','讓普通敵人與可暈眩 Boss 暈眩 2 秒','致命傷時回復一心並消耗，不需按鍵','清除場上敵方彈幕','被動：移動速度增加 20%','讓敵人往隊列移動 2 秒','向八個方向各發射三顆子彈','向敵人投下四顆消波塊，每顆造成 2 傷害','立即回復一心','被動：攻擊朝向滑鼠指向的位置，可任意角度瞄準'];
 DATA.actionNames={up:'向上',down:'向下',left:'向左',right:'向右',attack:'攻擊／確定',skill:'技能',dash:'閃現'};
-DATA.voices={police:{text:'等一下！你沒有提供苗栗國護照！',src:null},turkey:{text:'基隆的雞聽好了，火雞才是真正的主角！',src:null},cry:{text:'你在哭嗎',src:'https://memes.tw/sound/download?name=503e5a218ab835b5472d728424b6fa4b.mp3'}};
+DATA.voices={police:{text:'等一下！你沒有提供苗栗國護照！',src:null},turkey:{text:'基隆的雞聽好了，火雞才是真正的主角！',src:null},cry:{text:'你在哭嗎',src:'assets/audio/cry.mp3'}};
 DATA.combat={moveSpeed:205,weaponCooldowns:[.32,0,.65,.48,.32,.55,.6,.38],meleeReach:{0:86,3:86,4:52,6:110},attackAnimation:.16,tsunamiMinimumWarning:3,tsunamiRefugeX:220,tsunamiReactionTime:.8};
 
 // First release tuning: enemy counts per wave, resource timing and encounters.

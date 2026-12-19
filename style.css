@@ -10,3 +10,4 @@ canvas{display:block}
 
 .buff-list{max-width:85%;max-height:36%;overflow:auto;font-size:14px}.buff-list p{margin:5px 0;text-align:left}.buff-list summary{cursor:pointer;color:#ffd984}
 #panel:has(>h1+ p):has(>small:last-child){align-items:flex-start;padding-left:9%;background:linear-gradient(90deg,#0a1d2ce8 0%,#0a1d2caa 35%,transparent 66%)}#panel:has(>small:last-child)>p{text-align:left}#panel a{color:#ffe1a1}
+.practice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 20px}.practice-grid>div{display:flex;gap:4px}.practice-grid button{padding:5px 14px}.practice-grid button:first-child{flex:1}

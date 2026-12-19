@@ -171,6 +171,7 @@ render=function(time){const dt=presentation.lastTime===null?0:Math.max(0,time-pr
  if(boss&&[1,2].includes(region))presentationBoss(region,boss);
  for(const p of presentation.motes){const k=p.age/p.life;for(let i=0;i<4;i++){const a=i*Math.PI/2+.3;rect(p.x+Math.cos(a)*(8+k*26),p.y+Math.sin(a)*(8+k*26),p.death?5:3,p.death?5:3,p.money?'#efcf6c':p.death?'#d8c28a':'#f1e8be')}}
  drawReleaseFeedback(time);
+ if(region===0&&boss&&state==='play'&&environment>0)rect(0,165,1280,480,'rgba(135,159,166,'+Math.pow(environment,1.5)+')');
  if(boss?.defenseTime>0)text(boss.defenseMessage,boss.x-30,boss.y-85,18,'#efda9f');
 };
 

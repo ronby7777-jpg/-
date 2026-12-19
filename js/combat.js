@@ -36,7 +36,7 @@ function updateProjectiles(dt) {
   const speed=Math.hypot(s.vx,s.vy),travel=s.explosive?Math.min(speed*dt,Math.max(0,260-(s.distance||0))):speed*dt;
   s.x+=s.vx/(speed||1)*travel;s.y+=s.vy/(speed||1)*travel;
   let boundaryX=false,boundaryY=false;
-  if(!s.car){const dx=s.x-ax,dy=s.y-ay;
+  if(!s.car&&!s.solar){const dx=s.x-ax,dy=s.y-ay;
    const tx=dx>0?(B.r-ax)/dx:dx<0?(B.l-ax)/dx:Infinity,ty=dy>0?(B.b-ay)/dy:dy<0?(B.t-ay)/dy:Infinity;
    const ratio=Math.max(0,Math.min(1,tx,ty));if(ratio<1){boundaryX=tx<=ty;boundaryY=ty<=tx;s.x=ax+dx*ratio;s.y=ay+dy*ratio;}
   }

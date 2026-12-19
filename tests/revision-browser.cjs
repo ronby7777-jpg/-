@@ -48,6 +48,18 @@ async function main(){
  await evaluate("state='menu'");await navigate(origin);await click('接續上次旅程');await evaluate('presentationSkip()');
  assert.deepEqual(await evaluate('[region,wave,total,player.weapon,player.skill]'),[4,2,16,5,10]);
  });
+ await test('practice selects Alishan boss without touching story save',async()=>{
+ const prior=await evaluate('localStorage.getItem(checkpointKey)');await evaluate('menu()');await click('練習模式');
+ assert.equal(await evaluate("document.querySelectorAll('.practice-grid>div').length"),10);
+ await evaluate("document.querySelectorAll('.practice-grid>div')[5].lastChild.click();presentationSkip();panel.querySelector('button').click();bossAction(2.1);startSunClouds();");
+ assert.deepEqual(await evaluate('[mode,region,!!boss,shots.filter(s=>s.solar).length]'),['practice',5,true,7]);assert(await evaluate('journey.sunset.zones.length>=3'));assert.equal(await evaluate('localStorage.getItem(checkpointKey)'),prior);
+ });
+ await test('cars crash once and scatter apart',async()=>{
+ assert(await evaluate("shots=[0,1].map(i=>({x:302+i,y:400,car:true,team:1,hit:new Set(),r:18,age:0,life:6,vehicle:'sedan',vx:100,vy:0}));resolveTrafficCrashes();shots.every(s=>s.crashed)&&shots[0].vx*shots[1].vx+shots[0].vy*shots[1].vy<0"));
+ });
+ await test('supplied local meme audio decodes',async()=>{
+ assert(await evaluate("(async()=>{const ac=new OfflineAudioContext(1,44100,44100);const buf=await (await fetch(DATA.voices.cry.src)).arrayBuffer();return (await ac.decodeAudioData(buf)).duration>0})()"));
+ });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{
