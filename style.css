@@ -9,3 +9,4 @@ canvas{display:block}
 .upgrade-icon{width:40px;height:40px;display:block;margin:0 0 6px}.cards button{position:relative}@media(max-height:540px){.upgrade-icon{width:24px;height:24px;margin:0;float:right}}
 
 .buff-list{max-width:85%;max-height:36%;overflow:auto;font-size:14px}.buff-list p{margin:5px 0;text-align:left}.buff-list summary{cursor:pointer;color:#ffd984}
+#panel:has(>h1+ p):has(>small:last-child){align-items:flex-start;padding-left:9%;background:linear-gradient(90deg,#0a1d2ce8 0%,#0a1d2caa 35%,transparent 66%)}#panel:has(>small:last-child)>p{text-align:left}#panel a{color:#ffe1a1}

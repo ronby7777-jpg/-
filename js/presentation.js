@@ -108,15 +108,15 @@ function presentationPanel(ending=false) {
   panel.style.alignItems=ending?'flex-start':'center';panel.style.padding=ending?'32px':'24px';
 }
 function presentationRestorePanel(){panel.style.background='';panel.style.justifyContent='';panel.style.alignItems='';panel.style.padding=''}
-function presentationSkip(){const s=presentation.scene;if(!s)return;s.age=s.duration;s.active=false;
+function presentationSkip(){const s=presentation.scene;if(!s)return;if(s.kind==='wipe'){finishSceneWipe();return;}s.age=s.duration;s.active=false;
   if(s.kind==='descent'){const resume=s.resume;presentation.scene=null;presentationRestorePanel();state='play';resume();return;}
   if(s.kind==='ending'){ui('');presentationPanel(true);button('返回選單',()=>{presentation.scene=null;presentationRestorePanel();menu()})}
   else if(state==='transition'){presentationRestorePanel();ui(`<small>第 ${region+1} 站 / 10</small><h1>${D.regions[region][0]}</h1><p>${boss?D.regions[region][1]:'第 '+(wave+1)+' 波'}</p>`);button('出發',()=>{presentation.scene=null;state='play';ui('')})}
 }
-enter=function(){presentation.motes=[];presentationRestorePanel();presentationPreviousEnter();presentation.scene=presentationScene(region,!!boss,wave);presentation.location=region;ui('');presentationPanel();button('略過演出',presentationSkip)};
+enter=function(){beginSceneWipe()};
 complete=function(){if(state==='play'&&region===5&&boss){state='transition';keys={};presentation.scene={kind:'descent',region:5,age:0,duration:5,active:true,resume:()=>presentationPreviousComplete()};ui('');presentationPanel();button('略過演出',presentationSkip);SOUND.cue('victory');return;}const ending=state==='play'&&region===9&&!!boss&&mode==='story';presentationPreviousComplete();if(ending&&state==='win'){presentation.scene={kind:'ending',region:9,age:0,duration:7,active:true};ui('');presentationPanel(true);button('略過演出',presentationSkip)}};
 function presentationStep(dt){dt=clamp(dt,0,.05);if(document.hidden)return;presentation.time+=dt;if(state==='play'){for(const p of presentation.motes)p.age+=dt;presentation.motes=presentation.motes.filter(p=>p.age<p.life)}
- const s=presentation.scene;if(!s?.active)return;if(((s.kind==='entrance'||s.kind==='descent')&&state!=='transition')||(s.kind==='ending'&&state!=='win')){s.active=false;return}s.age=Math.min(s.duration,s.age+dt);if(s.age>=s.duration)presentationSkip();
+ const s=presentation.scene;if(!s?.active)return;if(((s.kind==='entrance'||s.kind==='wipe'||s.kind==='descent')&&state!=='transition')||(s.kind==='ending'&&state!=='win')){s.active=false;return}s.age=Math.min(s.duration,s.age+dt);if(s.kind==='wipe'&&s.age>=.7&&!s.loaded)loadWipeScene(s);if(s.age>=s.duration)presentationSkip();
 }
 function presentationBoat(x,y,t){rect(x-90,y,180,15,'#d4bc8b');rect(x-70,y+15,140,18,'#496d78');rect(x-30,y-40,80,40,'#d9d7bb');rect(x-20,y-29,16,14,'#53818a');rect(x+7,y-29,16,14,'#53818a');rect(x+34,y-29,10,14,'#53818a');rect(x-5,y-65,5,25,'#c3ac7a');for(let i=0;i<4;i++)rect(x-120-i*25,y+34+Math.sin(t*6+i)*3,18,3,'#b9d4c2')}
 function presentationEntrance(s){const u=clamp(s.age/s.duration,0,1),ease=u*u*(3-2*u),r=s.region;
@@ -160,8 +160,9 @@ function presentationMap(t){rect(0,0,1280,720,'#173e4e');for(let y=70;y<720;y+=6
 render=function(time){const dt=presentation.lastTime===null?0:Math.max(0,time-presentation.lastTime);presentation.lastTime=time;presentationStep(dt);
  presentation.wasMoving=!!(keys[binding.up]||keys[binding.down]||keys[binding.left]||keys[binding.right]);
  if(state==='menu'){presentationMap(presentation.time);return}
- presentationPreviousRender(time);
  const scene=presentation.scene;
+ if(scene?.active&&state==='transition'){if(scene.kind!=='wipe'||scene.loaded)backdrop(time);if(scene.kind==='descent')presentationDescent(scene);else if(scene.kind==='wipe')drawSceneWipe(scene);else presentationEntrance(scene);drawFeedbackCaption();return}
+ presentationPreviousRender(time);
  if(scene?.kind==='ending'&&state==='win'){presentationEnding(scene);return}
  if(scene?.active&&state==='transition'){if(scene.kind==='descent')presentationDescent(scene);else presentationEntrance(scene);drawFeedbackCaption();return}
  if(!player||['settings','bind'].includes(state))return;

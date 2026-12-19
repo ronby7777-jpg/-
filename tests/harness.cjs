@@ -25,7 +25,7 @@ module.exports=function harness(options={}) {
  const box={console,Math:math,Set,URLSearchParams,location:{search:options.debug?'?debug=1':''},document,localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},requestAnimationFrame(){},addEventListener:(k,f)=>listeners[k]=f,Option:function(text,value){this.text=text;this.value=value},performance:{now:()=>0}};
  box.window=box;vm.createContext(box);
  const names=['config','audio','combat','game','icons','ui','player','input','renderer','debug','regions','journey','music','scenery','world','feedback'];
- if(options.presentation)names.push('presentation');
+ if(options.presentation)names.push('presentation');names.push('revision','pixel-art');
  for(const name of names)vm.runInContext(fs.readFileSync(path.join(__dirname,'../js',name+'.js'),'utf8'),box,{filename:name+'.js'});
  vm.runInContext('SOUND.init=()=>{};SOUND.play=()=>{};',box);
  return {box,panel,document,listeners,storage:data,run:code=>vm.runInContext(code,box)};

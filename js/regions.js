@@ -75,11 +75,11 @@ dash=function(extra=false){
   if(!dx&&!dy){dx=player.face.x;dy=player.face.y;}
   const target=northDashTarget(player,dx,dy);if(!target)return;
   player.x=target.x;player.y=target.y;player.still=0;player.immune=Math.max(.3,player.immune);
-  player[field]=Math.max(1,D.rules.dashCooldown-(has(7)?2:0)-(extra&&has(13)?3:0));SOUND.cue('dash');
+  player[field]=Math.max(1,(extra?D.skillCD[0]:D.rules.dashCooldown)-(has(7)?2:0)-(extra&&has(13)?3:0));SOUND.cue('dash');
 };
 function northAimKite(e){
   e.origin={x:e.x,y:e.y};e.target={x:clamp(player.x,60,1220),y:clamp(player.y,200,605)};
-  e.t=3;e.charge=0;
+  e.t=1.5;e.charge=0;
 }
 enemy=function(){
   baseEnemy();const e=enemies[enemies.length-1];
@@ -159,7 +159,7 @@ function northUpdateProjectiles(dt){
       if(s.northGarbageTTL<=0){s.life=0;enemies.push({kind:'garbage',x:clamp(s.x,60,1220),
         y:clamp(s.y,200,605),r:12,hp:1,stun:0,glow:0,t:0,managedAI:true,noDrop:true,expires:18});}
     }
-    if(s.car&&(s.y<140||s.y>660||s.x<0||s.x>1280))s.life=0;
+    if(s.car&&(s.y<100||s.y>700||s.x< -100||s.x>1380))s.life=0;
   }
 }
 function northTraffic(dt){
@@ -212,9 +212,10 @@ bossAction=function(dt){
       }else{for(const s of shots)if(!s.team&&dist(s,boss)<260){s.team=1;s.vx*=-1;s.vy*=-1;s.life=Math.min(s.life,2);}boss.blow=1;}
     }return;
   }
+  if(region===0&&!boss.action){advance(boss,player,24,dt);if(dist(boss,player)<boss.r+12)hurt();}
   if(boss.action){const action=boss.action;if(action.kind==='stomp'&&action.t>1){action.x=player.x;action.y=player.y;}boss.action.t-=dt;if(action.kind==='stomp'&&action.t<=1&&!action.locked){action.locked=true;warning(action.x,action.y,70,Math.max(.01,action.t));}if(boss.action.t<=0){
     if(boss.action.kind==='stomp'){boss.x=boss.action.x;boss.y=boss.action.y;}
-    if(boss.action.kind==='cake')foods.push({x:boss.action.x,y:boss.action.y,life:15,half:true});
+    if(boss.action.kind==='cake'&&Math.random()<.25)foods.push({x:boss.action.x,y:boss.action.y,life:15,half:true});
     boss.action=null;
   }return;}
   if(boss.t>0)return;const phase=boss.phase++%4;boss.t=3;
@@ -243,7 +244,7 @@ update=function(dt){
   if(region===1&&!boss){progress=0;northTraffic(dt);}
   baseUpdate(dt);if(state!=='play')return;
   if(region===1&&!boss){routeAdvance();
-    progress=24*Math.min(1,regional.travel/2600);if(regional.travel>=2600){complete();return;}
+    progress=24*Math.min(1,regional.travel/WORLD.routeLengths[1]);if(regional.travel>=WORLD.routeLengths[1]){complete();return;}
   }
   if(region===0&&boss){const dry=regional.dryers.some(d=>dist(d,player)<95);
     environment=clamp(oldEnv+dt*(dry?-.2:1/(12+(has(6)?1:0))),0,1);
@@ -274,4 +275,4 @@ backdrop=function(t){
   if(boss&&region===2&&boss.blow>0)text('吹氣！',boss.x-30,boss.y-70,20);
 };
 
-function northFireworks(){for(let i=0;i<5;i++){const target={x:i===4?B.r+180:rand(90,1190),y:rand(230,580)},wait=1.2+i*.25,origin={x:boss.x,y:Math.max(B.t+15,boss.y-60)};shoot(origin.x,origin.y,0,0,1,{vx:(target.x-origin.x)/wait,vy:(target.y-origin.y)/wait,life:wait,visualOnly:true,firework:true,r:4});if(target.x<B.r)warning(target.x,target.y,48,wait);}}
+function northFireworks(){for(let i=0;i<5;i++){const target={x:i===4?B.r+180:rand(90,1190),y:rand(230,580)},wait=1.2+i*.25,origin={x:boss.x,y:Math.max(B.t+15,boss.y-60)};shoot(origin.x,origin.y,0,0,1,{vx:(target.x-origin.x)/wait,vy:(target.y-origin.y)/wait,life:wait,visualOnly:true,firework:true,r:4});if(target.x<B.r)hazards.push({x:target.x,y:target.y,r:70,t:wait,life:.65,firework:true,palette:i%3});}}

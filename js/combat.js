@@ -76,4 +76,4 @@ function applyBuff(id){
  return true;
 }
 function equipSkill(id){player.skill=id;player.skillcd=0}
-function chooseUpgrade(kind,id,next){if(state!=='choice'||id<0)return;if(kind===0)applyBuff(id);else if(kind===1)player.weapon=id;else equipSkill(id);SOUND.play(880);next()}
+function chooseUpgrade(kind,id,next){if(state!=='choice'||id<0||performance.now()<choiceReadyAt)return;if(kind===0)applyBuff(id);else if(kind===1)player.weapon=id;else equipSkill(id);SOUND.play(880);next()}

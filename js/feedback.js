@@ -5,7 +5,7 @@ function upgradeDescription(kind,id){
  if(id<0)return '此類別已沒有可取得的項目';
  if(kind===0)return DATA.buffDesc[id]+(id===0?'；最多七心':'；本輪永久生效');
  if(kind===1)return DATA.weaponDesc[id]+'。替換：'+DATA.weapons[player.weapon];
- const passive=[3,5].includes(id),once=id===1;
+ const passive=[3,5,10].includes(id),once=id===1;
  return DATA.skillDesc[id]+(passive?'。被動效果':once?'。一次性':`。冷卻 ${Math.max(1,DATA.skillCD[id]-(has(13)?3:0))} 秒`)+'。替換：'+(player.skill<0?'空欄位':DATA.skills[player.skill]);
 }
 function drawLocalFood(f){
@@ -58,9 +58,8 @@ function drawReleaseFeedback(){
  ctx.save();ctx.beginPath();ctx.rect(B.l,B.t,B.r-B.l,B.b-B.t);ctx.clip();
  const action=boss?.action;if(action?.kind==='stomp'&&action.t>1){circle(action.x,action.y,70,'#152b4680');text('陰影追蹤中',action.x-45,action.y-75,16);}
  const w=boss?.chargeWarning;if(w){ctx.strokeStyle='#ffdf8bbb';ctx.lineWidth=w.width;ctx.beginPath();ctx.moveTo(w.x,w.y);ctx.lineTo(w.ex,w.ey);ctx.stroke();text('衝鋒 '+w.t.toFixed(1)+' 秒',w.x-55,w.y-80,18);}
- for(const h of hazards){if(h.t>0)continue;if(h.friendly){rect(h.x-12,h.y-25,24,48,'#69d7bc');rect(h.x-25,h.y-12,50,24,'#9be6c6');}else if(h.w&&region===1){for(let x=h.x+40;x<h.x+h.w;x+=90){rect(x,h.y+h.h/2-15,28,30,'#d7ab72');rect(x+4,h.y+h.h/2-12,20,5,'#f5da91');}}else if(region===8){rect(h.x-20,h.y-20,40,40,'#84958d');rect(h.x-14,h.y-15,22,10,'#aab4a0');}}
+ for(const h of hazards){if(h.t>0||h.firework)continue;if(h.friendly){rect(h.x-12,h.y-25,24,48,'#69d7bc');rect(h.x-25,h.y-12,50,24,'#9be6c6');}else if(h.w&&region===1){for(let x=h.x+40;x<h.x+h.w;x+=90){rect(x,h.y+h.h/2-15,28,30,'#d7ab72');rect(x+4,h.y+h.h/2-12,20,5,'#f5da91');}}else if(region===8){rect(h.x-20,h.y-20,40,40,'#84958d');rect(h.x-14,h.y-15,22,10,'#aab4a0');}}
  for(const h of journey.effects)if(h.wait<=0&&!h.owner&&region===4&&h.shape==='circle'){rect(h.x-11,h.y-28,22,54,'#8e95a3');rect(h.x-27,h.y-11,54,22,'#a6acb5');}
- for(const s of shots){if(s.delay>0||s.car)continue;if(s.firework){ctx.strokeStyle='#f7d77b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.x-s.vx*.1,s.y-s.vy*.1);ctx.stroke();circle(s.x,s.y,5,'#fff0b4');}else if(s.team&&region===0){rect(s.x-14,s.y-9,28,18,'#bb7c59');for(let i=0;i<4;i++)rect(s.x-10+i*6,s.y-7,2,14,'#e0b281');}else if(s.team&&region===7){rect(s.x-7,s.y-5,14,10,'#dec477');rect(s.x-4,s.y-3,8,6,'#739b70');}else if(s.explosive){circle(s.x,s.y,9,'#d5b58a');circle(s.x-3,s.y-3,3,'#eed4a8');}else if(s.bounce){rect(s.x-5,s.y-5,10,10,'#b9c5bc');}}
  for(const e of feedback.events){const k=1-e.t/e.max;ctx.globalAlpha=1-k;if(e.kind==='dash'){for(let i=0;i<5;i++){const f=i/4;rect(e.x+(e.ex-e.x)*f-6,e.y+(e.ey-e.y)*f-10,12,20,'#a9e6d5');}}else{ctx.strokeStyle=e.kind==='hit'?'#f3b299':'#a7e9da';ctx.lineWidth=3;ctx.beginPath();ctx.arc(e.x,e.y,18+k*36,0,Math.PI*2);ctx.stroke();if(e.kind==='shield'||e.kind==='revive')text(e.kind==='shield'?'護盾破裂':'復活',e.x-36,e.y-42-k*12,16);}}ctx.globalAlpha=1;
  if(hitboxes){ctx.lineWidth=1;ctx.strokeStyle='#79f4e1';for(const e of [player,...combatTargets()]){ctx.beginPath();ctx.arc(e.x,e.y,e===player?12:e.r||14,0,Math.PI*2);ctx.stroke();}ctx.strokeStyle='#d5b3ff';for(const s of shots){ctx.beginPath();ctx.arc(s.x,s.y,(s.r||5)+(s.team?12:0),0,Math.PI*2);ctx.stroke();}for(const s of world.solids)ctx.strokeRect(s.x,s.y,s.w,s.h);for(const p of platforms)if(region===2){ctx.beginPath();ctx.arc(p.x,p.y,p.r-10,0,Math.PI*2);ctx.stroke();}}
  ctx.restore();

@@ -81,7 +81,7 @@ const worldUpdate=update;
 update=function(dt){if(state!=='play')return;worldUpdate(dt);if(state!=='play')return;
  if(region===5&&!boss){routeAdvance();if(world.route.distance>=world.route.length&&!remaining&&!enemies.length){complete();return;}}
  world.foodTime-=dt;
- if(world.foodTime<=0){world.foodTime=rand(12,18);if(foods.filter(f=>!f.water&&!f.sauce).length<2)safeDrop(player.x+rand(-220,220),player.y+rand(-150,150));}
+ if(world.foodTime<=0){world.foodTime=rand(35,50);if(Math.random()<.5&&foods.filter(f=>!f.water&&!f.sauce).length<1)safeDrop(player.x+rand(-220,220),player.y+rand(-150,150));}
 };
 const worldBackdrop=backdrop;
 backdrop=function(t){worldBackdrop(t);

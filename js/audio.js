@@ -28,7 +28,7 @@ window.SOUND={ctx:null,master:.4,effects:.6,music:.2,voices:null,voiceToken:0,ac
  cue(name){const patterns={whistle:[[1350,.13],[1750,.22,.18]],train:[[330,.4],[440,.4,.08],[660,.3,.5]],warning:[[880,.08],[880,.08,.14]],cannon:[[95,.3]],turkey:[[260,.09],[390,.1,.11],[270,.12,.24]],dash:[[350,.17]],water:[[700,.12],[1100,.13,.1]],hit:[[140,.14]],shield:[[1100,.1],[550,.15,.06]],revive:[[440,.16],[660,.2,.12],[880,.3,.24]],victory:[[523,.2],[659,.2,.2],[784,.4,.4]],skill:[[660,.12],[990,.18,.1]]};for(const [f,d,delay=0] of patterns[name]||[])this.tone(f,d,{delay,wave:['cannon','hit'].includes(name)?'sawtooth':'sine',end:name==='dash'?1400:name==='cannon'?30:f,gain:.14});},
  stopVoice(){this.voiceToken++;if(this.voices){this.voices.pause();this.voices=null;}window.speechSynthesis?.cancel();},
  say(id){const line=DATA.voices[id];if(!line)return;this.stopVoice();if(!this.ctx||!this.master||!this.effects)return;
-  const token=this.voiceToken,synthesize=()=>{if(token!==this.voiceToken||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;const voice=new window.SpeechSynthesisUtterance(line.text);voice.lang='zh-TW';voice.volume=this.master*this.effects;voice.rate=1.05;window.speechSynthesis.speak(voice);};
+  const token=this.voiceToken,synthesize=()=>{if(id==='cry')return;if(token!==this.voiceToken||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;const voice=new window.SpeechSynthesisUtterance(line.text);voice.lang='zh-TW';voice.volume=this.master*this.effects;voice.rate=1.05;window.speechSynthesis.speak(voice);};
   if(line.src&&window.Audio){const audio=new window.Audio(line.src);this.voices=audio;audio.volume=this.master*this.effects;audio.onerror=synthesize;audio.play()?.catch(synthesize);}else synthesize();
  }
 };
