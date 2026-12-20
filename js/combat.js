@@ -33,7 +33,7 @@ function updateProjectiles(dt) {
   if(s.life<=0)continue;
   if(s.delay>0){s.delay-=dt;continue}
   const ax=s.x,ay=s.y;s.life-=dt;
-  const speed=Math.hypot(s.vx,s.vy),travel=s.explosive?Math.min(speed*dt,Math.max(0,260-(s.distance||0))):speed*dt;
+  const speed=Math.hypot(s.vx,s.vy),travel=s.explosive?Math.min(speed*dt,Math.max(0,(s.maxDistance??260)-(s.distance||0))):speed*dt;
   s.x+=s.vx/(speed||1)*travel;s.y+=s.vy/(speed||1)*travel;
   let boundaryX=false,boundaryY=false;
   if(!s.car&&!s.solar){const dx=s.x-ax,dy=s.y-ay;
@@ -65,7 +65,7 @@ function updateProjectiles(dt) {
   }
   }
   if(s.exploded)continue;
-  if(wall?.blocked||boundaryX||boundaryY||s.life<=0||s.explosive&&s.distance>=259.99){
+  if(wall?.blocked||boundaryX||boundaryY||s.life<=0||s.explosive&&s.distance>=(s.maxDistance??260)-.01){
    if(s.explosive){explodeShot(s);continue;}
    if(s.life>0&&s.bounce>0&&!wall?.heightBlocked){
     const nx=wall?.blocked?wall.normalX:boundaryX,ny=wall?.blocked?wall.normalY:boundaryY;

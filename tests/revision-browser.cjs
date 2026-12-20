@@ -121,6 +121,30 @@ async function main(){
  const unchanged=await evaluate("var before=JSON.stringify([player.weapon,player.skill,player.buffs]);var advanced=false;choose(()=>advanced=true);choiceReadyAt=0;[...panel.querySelectorAll('button')].find(b=>b.textContent.startsWith('不選擇')).click();advanced&&JSON.stringify([player.weapon,player.skill,player.buffs])===before");
  assert(unchanged);
  });
+ await test('blade proc threshold, extended range and rare pistol rolls',async()=>{
+ assert(await evaluate(`(()=>{
+ region=0;wave=0;enter();presentationSkip();state='play';enemies=[];player.x=400;player.y=400;player.face={x:1,y:0};player.weapon=4;
+ const random=Math.random;
+ try{Math.random=()=>.5;shots=[];player.cd=0;attack();if(shots.length)return false;
+ Math.random=()=>.4999;player.cd=0;attack();const shell=shots[0];updateProjectiles(.7);if(shell.exploded||shell.distance<=260)return false;
+ updateProjectiles(.1);if(!shell.exploded||Math.abs(shell.distance-285)>.01)return false;
+ Math.random=()=>.0199;if(rollRewardWeapon()!==1)return false;
+ player.weapon=1;if(rollRewardWeapon()===1)return false;
+ player.weapon=4;Math.random=()=>.02;return rollRewardWeapon()!==1;
+ }finally{Math.random=random;}})()`));
+ });
+ await test('Dutch encounter spawns below five percent and pursues inside Anping maze',async()=>{
+ assert(await evaluate(`(()=>{
+ const random=Math.random;
+ try{for(const roll of [.05,.0499]){
+ Math.random=()=>roll;region=6;wave=0;enter();presentationSkip();state='play';
+ const enemy=enemies.find(e=>e.kind==='dutch');
+ if(roll===.05){if(enemy)return false;continue;}
+ if(!enemy||blockedAt(enemy.x,enemy.y,enemy.r))return false;
+ const x=enemy.x,y=enemy.y;update(.05);render(performance.now()/1000);
+ if(Math.hypot(enemy.x-x,enemy.y-y)<1)return false;
+ }return true;}finally{Math.random=random;}})()`));
+ });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{
