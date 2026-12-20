@@ -19,7 +19,7 @@ function presentationHuman(x,y,color,direction='down',stride=0,scale=1,hat='#263
   if(direction==='up') {box(-9,-20,18,10,hat);if(playerLook){box(-6,-4,12,15,'#d4ab68');box(-4,-2,8,7,'#ba935a')}}
   else if(direction==='down') {box(-5,-16,3,3,'#233944');box(3,-16,3,3,'#233944');box(-1,-10,4,2,'#b07465')}
   else {const sign=direction==='left'?-1:1;box(sign<0?-7:4,-16,3,3,'#233944');box(sign<0?-10:8,-13,3,4,'#e3b68c');box(sign<0?6:-10,-20,4,11,hat)}
-  if(playerLook){box(-10,-27,20,3,'#dbbe7c');box(direction==='left'?-13:8,-27,6,3,'#dbbe7c')}
+  if(playerLook){box(-6,-27,10,3,hat);box(-3,-28,5,2,hat);if(direction==='down')box(-5,-20,4,3,hat);}
 }
 function presentationWeapon(x,y,type,direction,phase=0,scale=1) {
   ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
@@ -62,7 +62,7 @@ function drawPresentationActor(e,kind=e.kind||'player',atTime=presentation.time)
   if(['machete','dutch'].includes(kind))presentationWeapon(x,y,4,direction);
   if(kind==='police-baton')presentationWeapon(x,y,3,direction,e.attackLock>0?(e.attackLock<.22?.7:.2):0);
   if(kind==='grenade')circle(x+15,y,6,'#839263');
-  if(kind==='tourist'){rect(x-12,y-27,24,5,'#ddc187');rect(x+11,y-6,7,11,'#c5d6bd')}
+  if(kind==='tourist'){rect(x-6,y-27,10,3,'#2c3e48');rect(x+2,y-20,4,3,'#2c3e48');rect(x+11,y-6,7,11,'#c5d6bd')}
   
 }
 function presentationBoss(index,e,t=presentation.time,assembly=1) {
