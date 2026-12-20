@@ -108,6 +108,19 @@ async function main(){
  assert.deepEqual(await evaluate('[state,player.weapon,player.skill,player.max,has(9)]'),['play',7,10,8,true]);
  await evaluate('complete()');assert.deepEqual(await evaluate('[state,wave,player.weapon]'),['play',1,7]);
  });
+ await test('Anping maze passages admit the player, exit clears, timeout shows inverted map',async()=>{
+ await evaluate("region=6;wave=0;enter();presentationSkip();state='play';invincible=true;render(performance.now()/1000)");
+ assert(await evaluate("world.maze.cells.every(c=>c.depth>=0&&c.links.every(i=>!traceWorld(c.x,c.y,world.maze.cells[i].x,world.maze.cells[i].y,12).blocked))"));
+ assert(await evaluate("world.maze.cells.length===60&&journey.clouds.length>=11&&!world.route"));
+ await evaluate("Object.assign(player,{x:world.maze.exit.x,y:world.maze.exit.y});update(.01)");
+ assert.notEqual(await evaluate("state"),"play");
+ await evaluate("region=6;wave=0;enter();presentationSkip();state='play';clock=89.99;update(.02)");
+ assert(await evaluate("state==='lost'&&!!panel.querySelector('svg')&&panel.textContent.includes('迷失結局')"));
+ });
+ await test('reward skip leaves equipment and buffs intact',async()=>{
+ const unchanged=await evaluate("var before=JSON.stringify([player.weapon,player.skill,player.buffs]);var advanced=false;choose(()=>advanced=true);choiceReadyAt=0;[...panel.querySelectorAll('button')].find(b=>b.textContent.startsWith('不選擇')).click();advanced&&JSON.stringify([player.weapon,player.skill,player.buffs])===before");
+ assert(unchanged);
+ });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{

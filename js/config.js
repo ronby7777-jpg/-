@@ -15,6 +15,6 @@ DATA.combat={moveSpeed:205,weaponCooldowns:[.32,0,.65,.48,.32,.55,.6,.38],meleeR
 // First release tuning: enemy counts per wave, resource timing and encounters.
 DATA.rules={waveCounts:[5,8,11],spawnInterval:1.2,firstSpawn:.5,initialHP:6,maxHP:14,damage:2,invulnerability:2,dashDistance:170,dashCooldown:3.5,dashImmunity:.3,shieldInterval:30,teaInterval:2,foodInterval:35,foodLifetime:15,chiliDuration:3,survivalSeconds:120};
 DATA.north={dashRange:310,dashCone:.78,platformRadius:60,puddleLifetime:18,puddleInterval:4,trafficCycle:10,trafficOpen:5,trafficInterval:1.35,windPeriod:6,kiteSpeed:420,kiteRadius:26,chargeWarning:1.1,chargeInterval:12,chargeSpeed:230};
-DATA.routes={routeLengths:{1:7800,5:3900,6:2400},startX:80,cameraX:640,finishX:1170};
+DATA.routes={routeLengths:{1:7800,5:3900},startX:80,cameraX:640,finishX:1170};
 
 DATA.enemyWeights={4:[0,0,0,1,2,3,4]};

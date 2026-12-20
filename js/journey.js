@@ -147,7 +147,7 @@ function updateEffects(dt){for(const e of [...enemies,...(boss?[boss]:[])])if(!(
  for(const c of journey.cannons){c.age+=dt;c.recoil=Math.max(0,(c.recoil||0)-dt);c.t-=dt;if(c.rounds&&c.t<=0){const x=c.inner?player.x:rand(90,1190),y=c.inner?player.y:rand(230,580);const proposed={shape:'circle',x,y,r:40};if(!cannonSafeSpot(proposed)){c.t=.3;continue}c.rounds--;c.t=3.8;c.targetX=x;c.targetY=y;c.recoil=.22;SOUND.cue('cannon');blast(x,y,40,1.8)}if(!c.rounds){c.exit+=dt}}journey.cannons=journey.cannons.filter(c=>c.exit<2.5);
 }
 update=function(dt){if(state!=='play')return;journey.elapsed+=dt;journey.chili=Math.max(0,journey.chili-dt);player.speedScale=journey.chili?1.2:1;
- if(region===6){if(journey.syrup.some(s=>dist(s,player)<s.r))player.speedScale=.3;progress=0;for(const c of journey.clouds){c.x+=dt*16;if(c.x>WORLD.startX+WORLD.routeLengths[6]+120-(world.route?.offset||0))c.x=-100-(world.route?.offset||0)}}
+ if(region===6){updateAnpingClouds(dt);if(clock+dt>=90){loseInAnping();return;}}
  const startX=player.x;const oldEnvironment=environment;
  if(region>=3)southernEnemies(dt);
  if(region===3){for(const cat of journey.cats){cat.x+=dt*45;cat.t-=dt;if(cat.x>1250)cat.hp=0}journey.cats=journey.cats.filter(c=>c.hp>0);
@@ -158,14 +158,14 @@ update=function(dt){if(state!=='play')return;journey.elapsed+=dt;journey.chili=M
  earlierUpdate(dt);if(state!=='play')return;
  updateEffects(dt);if(state!=='play')return;
  if(region===4&&!boss&&Math.floor((journey.elapsed-dt)/9)!==Math.floor(journey.elapsed/9))foods.push({x:rand(100,1180),y:rand(230,580),life:12,sauce:true});
- if(region===6){routeAdvance();progress=24*Math.min(1,journey.travel/2400);const cloud=journey.clouds.some(c=>dist(c,player)<c.r);environment=cloud&&!player.wet?oldEnvironment+dt:0;if(environment>=4+(has(6)?1:0)){hurt();environment=0}if(journey.travel>=2400)complete()}
+ if(region===6){const cloud=journey.clouds.some(c=>dist(c,player)<c.r);environment=cloud&&!player.wet?oldEnvironment+dt:0;if(environment>=4+(has(6)?1:0)){hurt();environment=0}if(state==="play"&&dist(player,world.maze.exit)<24)complete()}
 };
 
 function drawShape(s,color){ctx.fillStyle=color;ctx.strokeStyle=color;if(s.shape==='rect')rect(s.x,s.y,s.w,s.h,color);else if(s.shape==='sector'){ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.arc(s.x,s.y,s.r,s.angle-s.arc/2,s.angle+s.arc/2);ctx.closePath();ctx.fill()}else if(s.shape==='line'){ctx.lineWidth=s.width;ctx.beginPath();ctx.moveTo(s.x,s.y);ctx.lineTo(s.ex,s.ey);ctx.stroke();ctx.lineWidth=1}else circle(s.x,s.y,s.r,color)}
 backdrop=function(t){earlierBackdrop(t);
  if(region===3){if(boss){for(const path of [TRAIN_OUTER,TRAIN_INNER]){for(const width of [12,4]){ctx.strokeStyle=width===12?'#c4b591':'#384b49';ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(path[0].x,path[0].y);for(const p of path.slice(1))ctx.lineTo(p.x,p.y);ctx.stroke()}}ctx.lineWidth=1;for(const p of journey.trainCars){rect(p.x-25,p.y-20,50,40,'#52616b');circle(p.x-13,p.y+18,6,'#25313a');circle(p.x+13,p.y+18,6,'#25313a')}}for(const c of journey.cats){rect(c.x-14,c.y-9,28,18,'#d4b57f');rect(c.x-9,c.y-6,4,4,'#4c443c');rect(c.x+5,c.y-2,4,4,'#4c443c');text('石虎',c.x-15,c.y-20,13)}}
  if(region===5&&!boss){rect(40,350,1200,80,'#9b8870');text('阿里山山徑 · 第 '+(wave+1)+' 段',470,230,20)}
- if(region===6){for(const s of journey.syrup)circle(s.x,s.y,s.r,'#ab795b99');for(const c of journey.clouds)circle(c.x,c.y,c.r,'#fff2ea70');text('向右前進 · 水瓶可喝兩次',440,230,19)}
+ if(region===6){drawAnpingMaze()}
  ctx.save();ctx.beginPath();ctx.rect(B.l,B.t,B.r-B.l,B.b-B.t);ctx.clip();for(const h of journey.effects){drawShape(h,h.wait>0?'#ffd17a66':'#f77d5cbb');if(h.tsunami&&h.wait<=0){const front=h.x+(h.w*(1-clamp((1-h.life)*4,0,1)));rect(front,h.y,1240-front,h.h,'#427f9dda');for(let yy=h.y;yy<h.y+h.h;yy+=16){const xx=front+Math.sin(yy*.06+t*12)*9;rect(xx,yy,20,15,'#b7e5df');rect(xx+22,yy,26,5,'#71bfce');}}else if(h.summoned&&h.wait>0){ctx.strokeStyle='#87d4d7';ctx.beginPath();ctx.moveTo(boss.x,boss.y-30);ctx.lineTo(h.x,h.y-75);ctx.stroke();rect(h.x-12,h.y-18-20*h.wait,23,20,'#77868a');}else if(h.wait>0&&!boss)text('!',h.x,h.y,18)}ctx.restore();
  const cloud=journey.sunset;if(cloud){rect(40,180,1200,445,cloud.warn>0?'#e8eee74a':'#e8eee7aa');for(const z of cloud.zones){drawCloudOpening(z);}}
  for(const c of journey.cannons)drawCannon(c);

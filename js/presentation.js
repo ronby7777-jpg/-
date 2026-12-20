@@ -148,8 +148,11 @@ function presentationEnding(s){const t=Math.min(s.age,s.duration),lift=clamp((t-
  presentationHuman(645,440,'#7bc3a6','down',0,3,'#304e52',true);
  rect(390,460,510,30,'#c59d6e');circle(520,460,35,'#dfdcc2');circle(520,458,25,'#b78757');rect(496,449,45,5,'#dfb774');circle(780,460,27,'#ddd6b4');circle(780,460,19,'#9b7951');
  // The raised bottle finishes at the traveller's mouth and remains there.
- ctx.save();ctx.translate(695-36*lift,430-56*lift);ctx.rotate(-lift*1.15);rect(-9,-34,18,40,'#aebf9a');rect(-5,-46,10,15,'#c5d4ad');rect(-8,-21,16,16,'#e4d4a5');ctx.restore();
- rect(700-35*lift,425-45*lift,18,12,'#dfb88e');
+ ctx.save();ctx.translate(705-30*lift,433-119*lift);ctx.rotate(-lift*2.45);rect(-9,-34,18,40,'#aebf9a');rect(-5,-46,10,15,'#c5d4ad');rect(-8,-21,16,16,'#e4d4a5');ctx.restore();
+ rect(702-30*lift,433-119*lift,15,11,'#dfb88e');
+ if(lift>.95){const lipX=705-30*lift+46*Math.sin(-2.45*lift),lipY=433-119*lift-46*Math.cos(-2.45*lift);
+ for(let y=lipY;y<358;y+=3)rect(lipX+Math.sin(t*14+y),y,4,4,'#d4f3ec');
+ for(let i=0;i<6;i++){const f=(t*2+i/6)%1;rect(lipX+(i%2?1:-1)*f*20,356-14*Math.sin(f*Math.PI)+f*10,3,4,'#c8ede8');}}
  text('環島的最後一晚',90,650,22,'#d9c69d');
  if(t>4.5){text('感謝遊玩',800,230,60,'#ffe1a0');text('山海與街角，下次再見。',805,275,21,'#e2d5b0')}
  else text(t<2.5?'熱騰騰的晚餐，為旅程畫下句點。':'舉杯，敬這一趟環島。',360,600,26,'#f3dfb2');
