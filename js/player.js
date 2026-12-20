@@ -1,7 +1,7 @@
 'use strict';
 // Player damage, attacks, skills and dash rules.
 function heal(n){player.hp=Math.min(player.max,player.hp+n)}
-function hurt(n=D.rules.damage,bypass=false){if(invincible||(!bypass&&player.immune>0))return;if(player.shield){player.shield=0;SOUND.cue('shield');return}if(has(5)&&Math.random()<.2)return;player.hp=Math.max(0,player.hp-n);player.immune=D.rules.invulnerability;flash=.18;SOUND.cue('hit');if(player.hp<=0){if(player.skill===3){player.hp=2;player.skill=-1}else{state='dead';clearWaveStart();ui(`<h1>旅程暫歇</h1><p>${D.regions[region][0]} · 已完成 ${total} 波</p>`);button('重新出發',()=>mode==='practice'?practiceMenu():start(mode));button('返回選單',menu)}}}
+function hurt(n=D.rules.damage,bypass=false){if(invincible||player.shieldGrace>0||(!bypass&&player.immune>0))return;if(player.shield){player.shield=0;player.shieldGrace=D.rules.invulnerability;player.immune=Math.max(player.immune,player.shieldGrace);SOUND.cue('shield');return}if(has(5)&&Math.random()<.2)return;player.hp=Math.max(0,player.hp-n);player.immune=D.rules.invulnerability;flash=.18;SOUND.cue('hit');if(player.hp<=0){if(player.skill===3){player.hp=2;player.skill=-1}else{state='dead';clearWaveStart();ui(`<h1>旅程暫歇</h1><p>${D.regions[region][0]} · 已完成 ${total} 波</p>`);button('重新出發',()=>mode==='practice'?practiceMenu():start(mode));button('返回選單',menu)}}}
 function damage(e,n=1,kind='melee'){
  if(!e||e.hp<=0||region===6)return;
  if(e===boss&&region===5)return;

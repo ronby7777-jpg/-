@@ -1,7 +1,8 @@
 'use strict';
 const previousScenery=backdrop;
 function mountain(x,y,w,h,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w*.5,y-h);ctx.lineTo(x+w,y);ctx.closePath();ctx.fill()}
-backdrop=function(t){previousScenery(t);
+backdrop=function(t){previousScenery(t);drawLandmarks(t);};
+function drawLandmarks(t){
  // Landmarks stay within the panorama, away from combat hitboxes.
  if(region===0){rect(330,120,590,40,'#315a70');for(let i=0;i<5;i++)rect(340+i*125,138+Math.sin(t+i)*3,65,3,'#86b3b8');rect(470,110,140,30,'#bc785c');rect(490,95,90,15,'#cfaa77');rect(530,66,8,32,'#e2d5ac');for(let x of [700,800]){rect(x,47,7,90,'#ba9b72');rect(x-45,47,90,6,'#ba9b72');rect(x+35,52,3,55,'#d5c09c')}}
  if(region===2){rect(420,65,185,95,'#bbccbf');rect(625,45,150,115,'#719d9c');for(let x=432;x<760;x+=24)for(let y=78;y<145;y+=22)rect(x,y,12,9,'#345962');text('SCIENCE PARK',448,59,14,'#e6dfbb')}

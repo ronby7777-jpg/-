@@ -111,7 +111,7 @@ async function main(){
  await test('Anping maze passages admit the player, exit clears, timeout shows inverted map',async()=>{
  await evaluate("region=6;wave=0;enter();presentationSkip();state='play';invincible=true;render(performance.now()/1000)");
  assert(await evaluate("world.maze.cells.every(c=>c.depth>=0&&c.links.every(i=>!traceWorld(c.x,c.y,world.maze.cells[i].x,world.maze.cells[i].y,12).blocked))"));
- assert(await evaluate("world.maze.cells.length===60&&journey.clouds.length>=11&&!world.route"));
+ assert(await evaluate("world.maze.cells.length===112&&journey.clouds.length>=11&&!world.route"));
  await evaluate("Object.assign(player,{x:world.maze.exit.x,y:world.maze.exit.y});update(.01)");
  assert.notEqual(await evaluate("state"),"play");
  await evaluate("region=6;wave=0;enter();presentationSkip();state='play';clock=89.99;update(.02)");
@@ -151,6 +151,15 @@ async function main(){
  boss.t=0;bossAction(.01);if(!journey.effects.some(h=>h.r===155)||boss.flagAt!==clock)return false;
  boss.t=0;bossAction(.01);bossAction(.4);if(!boss.flip||riverEscapePose(boss).y>=boss.y-60)return false;
  render(performance.now()/1000);bossAction(.41);boss.phase=5;boss.t=0;bossAction(.01);return !boss.flip&&!!boss.escape;})()`));
+ });
+ await test('shield break absorbs overlapping cars and grants grace against all damage',async()=>{
+ assert(await evaluate(`(()=>{region=1;wave=0;enter();presentationSkip();state='play';invincible=false;player.immune=0;player.shield=1;const hp=player.hp;
+ shots=[1,2].map(()=>({x:player.x,y:player.y,vx:1,vy:0,car:true,team:1,life:2,r:20,hit:new Set()}));updateProjectiles(.02);hurt(2,true);return !player.shield&&player.shieldGrace>0&&player.hp===hp;})()`));
+ });
+ await test('turkey attack is drawn live on cached mountain background',async()=>{
+ const draws=await evaluate(`(()=>{region=5;wave=0;enter();presentationSkip();state='play';render(1);
+ const turkey={x:500,y:400,hp:2,kind:'turkey'};slash(turkey,200,.87,1,{burn:true});let count=0;const original=drawShape;
+ try{drawShape=(h,c)=>{if(h.burn)count++;original(h,c)};render(2);for(let i=0;i<21;i++)updateEffects(.05);render(3);return count;}finally{drawShape=original;}})()`);assert.equal(draws,2);
  });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }

@@ -204,7 +204,7 @@ bossAction=function(dt){
       return;
     }
     northAdvanceMeatball(dt);
-    if(boss.t<=0&&!boss.charging){boss.t=4.5;
+    if(boss.t<=0&&!boss.charging){boss.t=2.2;
       if(boss.chargeCooldown<=0){const plan=northChargePlan();
         if(!plan){boss.t=.5;boss.dockTime=1;boss.vx=Math.sign(player.x-boss.x)*70;boss.vy=player.y>400?-90:90;return;}
         boss.chargeWarning=plan;

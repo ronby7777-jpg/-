@@ -119,13 +119,20 @@ function presentationStep(dt){dt=clamp(dt,0,.05);if(document.hidden)return;prese
  const s=presentation.scene;if(!s?.active)return;if(((s.kind==='entrance'||s.kind==='wipe'||s.kind==='descent'||s.kind==='sunrise-view')&&state!=='transition')||(s.kind==='ending'&&state!=='win')){s.active=false;return}s.age=Math.min(s.duration,s.age+dt);if(s.kind==='wipe'&&s.age>=.7&&!s.loaded)loadWipeScene(s);if(s.age>=s.duration){if(s.kind==='wipe'&&(wave===0||boss)){presentation.scene=presentationScene(region,!!boss,wave);ui('');presentationPanel();button('略過演出',presentationSkip);}else presentationSkip();}
 }
 function presentationBoat(x,y,t){rect(x-90,y,180,15,'#d4bc8b');rect(x-70,y+15,140,18,'#496d78');rect(x-30,y-40,80,40,'#d9d7bb');rect(x-20,y-29,16,14,'#53818a');rect(x+7,y-29,16,14,'#53818a');rect(x+34,y-29,10,14,'#53818a');rect(x-5,y-65,5,25,'#c3ac7a');for(let i=0;i<4;i++)rect(x-120-i*25,y+34+Math.sin(t*6+i)*3,18,3,'#b9d4c2')}
+function drawEntranceBackdrop(t){
+ baseBackdrop(t);drawLandmarks(t);
+ if(region===7&&!boss){rect(0,200,1280,425,'#417e90');for(let y=225;y<625;y+=32)for(let x=-55;x<1280;x+=103)rect(x+(t*16+y)%54,y,36,3,'#86babb');rect(0,187,1280,13,'#adab8d');}
+ if(region===1){rect(0,265,1280,260,'#36434c');for(let x=0;x<1280;x+=75)rect(x,397,38,4,'#e4c980');rect(0,525,1280,100,'#92948c');rect(0,526,1280,6,'#d8c9aa');}
+ if(region===3&&boss){rect(0,382,255,72,'#3a4549');rect(0,344,255,38,'#906853');for(let x=0;x<1280;x+=32)rect(x,426,12,22,'#705746');rect(0,429,1280,4,'#bdbbb0');rect(0,442,1280,4,'#bdbbb0');}
+ if(region===5&&boss){for(let x=0;x<1280;x+=32)rect(x,460,12,20,'#77624c');rect(0,460,1280,4,'#bdbbb0');rect(0,475,1280,4,'#bdbbb0');}
+}
 function presentationEntrance(s){const u=clamp(s.age/s.duration,0,1),ease=u*u*(3-2*u),r=s.region;
  rect(0,180,1280,445,'#102c3538');rect(0,0,1280,28,'#122b35');rect(0,625,1280,95,'#122b35');
  text(`${D.regions[r][0]}  /  ${s.boss?D.regions[r][1]:'旅途記事'}`,42,60,22,'#f2d599');
  text(presentationCaptions[r][s.boss?1:0],180,665,24,'#f0e6c5');
  if(s.wave>0&&!s.boss){text(`第 ${s.wave+1} 波`,520,385,40,'#f4dfae');return}
  if(s.boss){
-   if(r===5){for(let i=0;i<3;i++){rect(150+ease*850-i*100,420-ease*120,85,42,'#af6a53');for(let j=0;j<3;j++)rect(160+ease*850-i*100+j*23,426-ease*120,14,14,'#e1d0a3')}for(let i=0;i<7;i++)rect(i*190+ease*80,470+i%2*40,240,30,'#d5e4d2aa')}
+   if(r===5){for(let i=0;i<3;i++){rect(150+ease*850-i*100,420,85,42,'#af6a53');for(let j=0;j<3;j++)rect(160+ease*850-i*100+j*23,426,14,14,'#e1d0a3')}}
    else if(r===0)presentationBoss(0,{x:740,y:430,glow:0},presentation.time,ease);
    else if(r===1)presentationBoss(1,{x:740,y:540-ease*110,glow:0});
    else if(r===2){const x=1320-770*ease;
@@ -134,16 +141,16 @@ function presentationEntrance(s){const u=clamp(s.age/s.duration,0,1),ease=u*u*(3
      else if(age<1){ctx.save();ctx.globalAlpha=1-age;for(let j=0;j<9;j++){const a=j*2.4;rect(cx+Math.cos(a)*age*86,430-Math.abs(Math.sin(a))*age*130+95*age*age,9+j%3*3,8,j%2?'#ebcc9f':'#a9805b');}ctx.restore();}
     }
     ctx.save();ctx.translate(x,414);ctx.rotate(-ease*12);presentationBoss(2,{x:0,y:0,glow:0});ctx.restore();}
-   else if(r===3)presentationBoss(3,{x:1350-ease*650,y:410,glow:0});
+   else if(r===3){const x=-80+ease*900;for(let i=1;i<=3;i++){const cx=x-88*i;rect(cx-40,394,80,34,'#596e68');for(let j=0;j<3;j++)rect(cx-30+j*22,399,16,12,'#c8c398');for(const dx of [-26,26])circle(cx+dx,431,9,'#323b40');}presentationBoss(3,{x,y:410,glow:0});}
    else if(r===8){seaSurface(presentation.time,550);ctx.save();ctx.translate(900,400);ctx.scale(.12+.88*ease,.12+.88*ease);presentationBoss(8,{x:0,y:0});ctx.restore();for(let i=0;i<8;i++){const a=i*Math.PI/4;rect(900+Math.cos(a)*100*ease,415+Math.sin(a)*36*ease,18,4,'#d4f1e6');}}
    else if(r===4){const cx=1180-400*Math.min(1,u*2);ctx.save();ctx.translate(cx,430);ctx.scale(2,2);drawVehicle({x:0,y:0,vx:-1,vy:0,vehicle:'sedan'});ctx.restore();if(u>.4){rect(cx-30,433,28,23,'#252d3c');presentationBoss(4,{x:cx-25-Math.max(0,u-.4)*145,y:435+Math.min(1,(u-.4)*3)*35});}}
    else presentationBoss(r,{x:950-ease*220,y:420,glow:0,t:2,hot:0,boost:0});
-   presentationHuman(350,500,'#7bc3a6','up',0,1.3,'#304e52',true);
+   if(r===2)circle(350,525,42,'#bf9e76');presentationHuman(350,500,'#7bc3a6','up',0,1.3,'#304e52',true);
  }else if(r===0){rect(170,260,180,235,'#a89073');rect(225,355,70,140,'#344e56');rect(290,355,5,140,'#c8b28a');rect(285,415,5,5,'#dfbf76');presentationHuman(260+ease*230,480,'#7bc3a6','right',Math.sin(u*24)*2,1.3,'#304e52',true)}
  else if(r===2){circle(360+ease*360,460,58,'#c9aa7d');presentationHuman(360+ease*360,440,'#7bc3a6','right',0,1.3,'#304e52',true);text('貢丸出租',140,320,25,'#f0dab0')}
  else if(r===3){circle(200,470,45,'#c5a77c');presentationHuman(300+ease*300,450,'#7bc3a6','right',Math.sin(u*25)*3,1.3,'#304e52',true);for(let i=0;i<3;i++)presentationHuman(100+ease*240-i*50,400+i*25,'#586f92','right',Math.sin(u*25)*2,1.2);text('護照呢？',150,310,24,'#f4db98')}
  else if(r===9){rect(0,360,1280,230,'#497d8b');rect(900,360,380,230,'#ab9a7e');const dock=Math.min(1,u/.76),boatX=180+650*dock;presentationBoat(boatX,450,presentation.time);presentationHuman(boatX+22+145*clamp((u-.76)/.24,0,1),430,'#7bc3a6','right',0,1.2,'#304e52',true)}
- else if(r===1){for(let i=0;i<4;i++)drawVehicle({x:300+i*190,y:210+(u*530+i*100)%390,vx:0,vy:1,vehicle:['bus','taxi','scooter','sedan'][i]});presentationHuman(150+ease*500,575,'#7bc3a6','right',Math.sin(u*24)*2,1.3,'#304e52',true);}else if(r===7){presentationBoat(220+ease*560,430,u);presentationHuman(250+ease*560,408,'#7bc3a6','right',0,1.3,'#304e52',true);}else {presentationHuman(220+ease*570,440,'#7bc3a6','right',Math.sin(u*28)*2,1.3,'#304e52',true);if(r===6){rect(840,400,25,42,'#a1cfcc');rect(845,390,15,10,'#c6dac6')}if(r===5){for(let i=0;i<7;i++)rect(i*180,500-i%2*15,120,8,'#cab58b')}if(r===8){for(let i=0;i<4;i++)rect(950+i*45,320+ease*120,24,24,'#7f8e85')}}
+ else if(r===1){for(let i=0;i<4;i++)drawVehicle({x:((300+i*190+(i%2?-1:1)*u*360+1280)%1280),y:302+(i%2)*160,vx:i%2?-1:1,vy:0,vehicle:['bus','taxi','scooter','sedan'][i]});presentationHuman(150+ease*500,575,'#7bc3a6','right',Math.sin(u*24)*2,1.3,'#304e52',true);}else if(r===7){presentationBoat(220+ease*560,430,u);presentationHuman(250+ease*560,408,'#7bc3a6','right',0,1.3,'#304e52',true);}else {presentationHuman(220+ease*570,440,'#7bc3a6','right',Math.sin(u*28)*2,1.3,'#304e52',true);if(r===6){rect(840,400,25,42,'#a1cfcc');rect(845,390,15,10,'#c6dac6')}if(r===5){for(let i=0;i<7;i++)rect(i*180,500-i%2*15,120,8,'#cab58b')}if(r===8){for(let i=0;i<4;i++)rect(950+i*45,320+ease*120,24,24,'#7f8e85')}}
  const fade=u<.13?1-u/.13:u>.9?(u-.9)/.1:0;if(fade>0)rect(0,180,1280,445,`rgba(13,32,42,${fade*.7})`);
 }
 function presentationEnding(s){const t=Math.min(s.age,s.duration),lift=clamp((t-2.5)/2,0,1);
@@ -170,7 +177,7 @@ render=function(time){const dt=presentation.lastTime===null?0:Math.max(0,time-pr
  presentation.wasMoving=!!(keys[binding.up]||keys[binding.down]||keys[binding.left]||keys[binding.right]);
  if(state==='menu'){presentationMap(presentation.time);return}
  const scene=presentation.scene;
- if(scene?.active&&state==='transition'){if(scene.kind!=='wipe'||scene.loaded)backdrop(time);if(scene.kind==='sunrise-view')showSunrise(scene.age/scene.duration);else if(scene.kind==='descent')presentationDescent(scene);else if(scene.kind==='wipe')drawSceneWipe(scene);else presentationEntrance(scene);drawFeedbackCaption();return}
+ if(scene?.active&&state==='transition'){if(scene.kind==='entrance'||(scene.kind==='wipe'&&scene.loaded&&(wave===0||boss)))drawEntranceBackdrop(time);else if(scene.kind!=='wipe'||scene.loaded)backdrop(time);if(scene.kind==='sunrise-view')showSunrise(scene.age/scene.duration);else if(scene.kind==='descent')presentationDescent(scene);else if(scene.kind==='wipe')drawSceneWipe(scene);else presentationEntrance(scene);drawFeedbackCaption();return}
  presentationPreviousRender(time);
  if(scene?.kind==='ending'&&state==='win'){presentationEnding(scene);return}
  if(scene?.active&&state==='transition'){if(scene.kind==='sunrise-view')showSunrise(scene.age/scene.duration);else if(scene.kind==='descent')presentationDescent(scene);else presentationEntrance(scene);drawFeedbackCaption();return}

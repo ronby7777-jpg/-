@@ -28,7 +28,7 @@ function walkablePosition(x,y,r=18){
 }
 function shiftRouteCamera(delta){
  if(!delta)return;
- const objects=new Set([player,...enemies,...shots,...foods,...hazards,...journey.effects,...journey.cats,...journey.syrup,...journey.clouds,...regional.traffic]);
+ const objects=new Set([player,...enemies,...shots,...foods,...hazards,...journey.effects,...journey.cats,...journey.syrup,...journey.clouds,...regional.traffic,...feedback.events]);
  for(const e of objects){e.x-=delta;if(Number.isFinite(e.ex))e.ex-=delta;if(e.queueTarget&&!objects.has(e.queueTarget)){objects.add(e.queueTarget);}}
  for(const wall of world.solids)wall.x-=delta;for(const hill of world.hills||[])hill.x-=delta;world.navigation.clear();world.route.offset+=delta;
 }
@@ -46,7 +46,7 @@ function routeAdvance(){
  progress=24*route.distance/route.length;
 }
 const worldEnter=enter;
-enter=function(){world.solids=[];world.route=null;world.foodTime=D.rules.foodInterval;world.navigation.clear();worldEnter();Object.assign(player,{slip:0,wet:0,still:0});if(region!==6)player.water=0;
+enter=function(){world.solids=[];world.route=null;world.foodTime=D.rules.foodInterval;world.navigation.clear();worldEnter();Object.assign(player,{slip:0,wet:0,still:0,shieldGrace:0});if(region!==6)player.water=0;
  world.hills=[];if(!boss&&[3,5].includes(region))buildHills();
  if(region===6)buildAnpingMaze();
  if(!boss&&WORLD.routeLengths[region]){
@@ -122,7 +122,7 @@ function drawHills(){for(const h of world.hills){
  }}
 
 function buildAnpingMaze(){
- const cols=12,rows=5,cells=Array.from({length:cols*rows},(_,i)=>({x:90+i%cols*100,y:224+Math.floor(i/cols)*89,links:[],depth:-1}));
+ const cols=16,rows=7,cells=Array.from({length:cols*rows},(_,i)=>({x:77.5+i%cols*75,y:212+Math.floor(i/cols)*63.5,links:[],depth:-1}));
  const stack=[0];cells[0].depth=0;
  while(stack.length){
   const i=stack[stack.length-1],c=cells[i];
@@ -131,20 +131,20 @@ function buildAnpingMaze(){
   const j=pick(options);cells[j].depth=c.depth+1;c.links.push(j);cells[j].links.push(i);stack.push(j);
  }
  cells.forEach((c,i)=>{
-  if(i%cols<cols-1&&!c.links.includes(i+1))world.solids.push({x:c.x+45,y:c.y-45,w:10,h:90});
-  if(i<cols*(rows-1)&&!c.links.includes(i+cols))world.solids.push({x:c.x-50,y:c.y+39,w:100,h:10});
+  if(i%cols<cols-1&&!c.links.includes(i+1))world.solids.push({x:c.x+33.5,y:c.y-32,w:8,h:64});
+  if(i<cols*(rows-1)&&!c.links.includes(i+cols))world.solids.push({x:c.x-37.5,y:c.y+27.75,w:75,h:8});
  });
  world.maze={cells,exit:cells.reduce((a,b)=>a.depth>b.depth?a:b),cloudTime:0,waterTime:15};
  player.x=cells[0].x;player.y=cells[0].y;journey.clouds=[];
- for(let i=0;i<11;i++)spawnSugarCloud(rand(5,12));
+ for(let i=0;i<25;i++)spawnSugarCloud(rand(5,12));
  for(const e of enemies)Object.assign(e,{x:cells.at(-1).x,y:cells.at(-1).y});
 }
 function spawnSugarCloud(life){
- const c=pick(world.maze.cells);journey.clouds.push({x:c.x+rand(-20,20),y:c.y,r:rand(48,78),life,drift:rand(-8,8)});
+ const candidates=Array.from({length:7},()=>pick(world.maze.cells));const clearance=p=>journey.clouds.reduce((d,c)=>Math.min(d,dist(p,c)),Infinity);const c=candidates.reduce((a,b)=>clearance(a)>=clearance(b)?a:b);journey.clouds.push({x:c.x+rand(-20,20),y:c.y,r:rand(48,78),life,drift:rand(-8,8)});
 }
 function updateAnpingClouds(dt){
  const maze=world.maze;maze.cloudTime-=dt;maze.waterTime-=dt;
- if(maze.cloudTime<=0){spawnSugarCloud(12);maze.cloudTime=.9;}
+ if(maze.cloudTime<=0){spawnSugarCloud(12);maze.cloudTime=.45;}
  if(maze.waterTime<=0){maze.waterTime=rand(18,25);if(Math.random()<.55){const c=pick(maze.cells);safeDrop(c.x,c.y,{water:true,life:18});}}
  for(const c of journey.clouds){c.life-=dt;c.x+=c.drift*dt;}
  journey.clouds=journey.clouds.filter(c=>c.life>0);
@@ -172,7 +172,7 @@ function loseInAnping(){
 
 function anpingWaypoint(e,target){
  const cells=world.maze.cells;
- const index=p=>clamp(Math.floor((p.x-40)/100),0,11)+12*clamp(Math.floor((p.y-180)/89),0,4);
+ const index=p=>clamp(Math.floor((p.x-40)/75),0,15)+16*clamp(Math.floor((p.y-180)/63.5),0,6);
  const from=index(e),to=index(target);
  if(from===to)return target;
  const queue=[to],next=new Map([[to,to]]);
