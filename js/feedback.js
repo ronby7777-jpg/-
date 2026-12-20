@@ -33,6 +33,7 @@ function drawPlayerAttack(){
  ctx.restore();
 }
 function riverEscapePose(e){
+ if(e.flip){const u=e.flip.time/.8;return{x:e.x,y:e.y-68*Math.sin(Math.PI*u),angle:(e.flip.toX<e.flip.x?-1:1)*2*Math.PI*u};}
  if(!e.escape)return{x:e.x,y:e.y,angle:0};
  const a=e.escape,elapsed=a.duration-a.t;
  const out=[{x:B.l-90,y:a.from.y},{x:B.r+90,y:a.from.y},{x:a.from.x,y:B.t-100},{x:a.from.x,y:B.b+100}][a.side];

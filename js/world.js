@@ -157,6 +157,7 @@ function drawAnpingMaze(){
   if(w.w>w.h){for(let x=w.x+8;x<w.x+w.w;x+=16)rect(x,w.y,2,6,'#cc9270');}
   else for(let y=w.y+8;y<w.y+w.h;y+=12)rect(w.x,y,w.w,2,'#cc9270');
  }
+ if(enemies.some(e=>e.kind==='dutch'))text('強敵現身 · '+D.regions[6][1],860,145,18,'#ffe2a6');
  const gate=world.maze.exit;rect(gate.x-21,gate.y-17,42,32,'#365444');text('出口',gate.x-18,gate.y+5,16,'#fff6cf');
  ctx.save();ctx.beginPath();ctx.rect(40,180,1200,445);ctx.clip();
  for(const c of journey.clouds){ctx.globalAlpha=Math.min(.48,c.life*.4);circle(c.x,c.y,c.r*.72,'#fff1ed');circle(c.x-c.r*.46,c.y+3,c.r*.51,'#ffe6e9');circle(c.x+c.r*.42,c.y+6,c.r*.54,'#fff5ef');}ctx.restore();

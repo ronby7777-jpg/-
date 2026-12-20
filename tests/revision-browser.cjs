@@ -145,6 +145,13 @@ async function main(){
  if(Math.hypot(enemy.x-x,enemy.y-y)<1)return false;
  }return true;}finally{Math.random=random;}})()`));
  });
+ await test('River boss scatters cash in every direction, swings flag, flips locally and uses edge escape',async()=>{
+ assert(await evaluate(`(()=>{region=7;wave=3;enter();presentationSkip();state='play';boss.phase=1;boss.t=0;shots=[];bossAction(.01);
+ if(shots.length!==16||new Set(shots.map(s=>Math.atan2(s.vy,s.vx))).size!==16)return false;
+ boss.t=0;bossAction(.01);if(!journey.effects.some(h=>h.r===155)||boss.flagAt!==clock)return false;
+ boss.t=0;bossAction(.01);bossAction(.4);if(!boss.flip||riverEscapePose(boss).y>=boss.y-60)return false;
+ render(performance.now()/1000);bossAction(.41);boss.phase=5;boss.t=0;bossAction(.01);return !boss.flip&&!!boss.escape;})()`));
+ });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{
