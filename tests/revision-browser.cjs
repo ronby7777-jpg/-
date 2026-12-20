@@ -161,6 +161,12 @@ async function main(){
  const turkey={x:500,y:400,hp:2,kind:'turkey'};slash(turkey,200,.87,1,{burn:true});let count=0;const original=drawShape;
  try{drawShape=(h,c)=>{if(h.burn)count++;original(h,c)};render(2);for(let i=0;i<21;i++)updateEffects(.05);render(3);return count;}finally{drawShape=original;}})()`);assert.equal(draws,2);
  });
+ await test('Chiayi opening group and faster reinforcements stay within the wave budget',async()=>{
+ const counts=await evaluate(`(()=>{region=5;wave=0;enter();presentationSkip();state='play';invincible=true;keys={};let first;
+ for(let i=0;i<250;i++){update(.02);if(i===29)first=enemies.length;}
+ return [first,enemies.filter(e=>e.hp>0&&e.x>=40&&e.x<=1240&&e.y>=180&&e.y<=625).length,remaining+enemies.length];})()`);
+ assert.equal(counts[0],3);assert(counts[1]>=11);assert.equal(counts[2],20);
+ });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{
