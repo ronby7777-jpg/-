@@ -37,7 +37,7 @@ function practiceMenu(){
  const grid=panel.querySelector('.practice-grid');
  D.regions.forEach(([name,bossName],i)=>{
   const row=document.createElement('div');grid.append(row);
-  const launch=w=>{start('practice');region=i;wave=w;enter();};
+  const launch=w=>practiceSetup(i,w);
   row.append(button(name,()=>launch(0)));
   if(bossName)row.append(button('頭目',()=>launch(D.regions[i][3])));
  });
@@ -53,4 +53,37 @@ function resolveTrafficCrashes(){
   const mass={scooter:1,sedan:4,taxi:4,bus:12};const ma=mass[a.vehicle]||4,mb=mass[b.vehicle]||4;feedback.events.push({kind:'crash',x:(a.x+b.x)/2,y:(a.y+b.y)/2,t:.45,max:.45});const angle=Math.atan2(a.y-b.y,a.x-b.x)+rand(-.45,.45);
   [a,b].forEach((s,k)=>{const dir=angle+k*Math.PI;const ratio=k?ma/mb:mb/ma;if(ratio<.7){s.bump=.55;s.x+=Math.cos(dir)*6;s.y+=Math.sin(dir)*6;return;}const impulse=230*Math.sqrt(Math.min(4,ratio));s.crashed=true;s.spin=rand(4,8)*(k?-1:1);s.vx=Math.cos(dir)*impulse;s.vy=Math.sin(dir)*impulse;s.life=1;});
  }
+}
+
+function practiceSetup(city,stage){
+ state='practice-menu';
+ const title=D.regions[city][0]+' · '+(stage===0?'第一波':'頭目戰');
+ ui('<h2>'+title+'</h2>');
+ function launch(weapon,skill,buffs,skipRewards){
+  start('practice');region=city;wave=stage;
+  player.weapon=weapon;player.skill=skill;player.buffs=buffs.filter(id=>id!==0);
+  if(buffs.includes(0)){player.max+=2;player.hp+=2;}
+  player.skipPracticeRewards=skipRewards;
+  enter();presentationSkip();panel.querySelector('button').click();
+ }
+ button('無強化直接開始',()=>launch(0,-1,[],true));
+ button('自選強化',()=>{
+  ui('<h2>'+title+'</h2><div class="practice-kit"></div>');
+  const kit=panel.querySelector('.practice-kit');
+  function select(label,options){
+   const row=document.createElement('label'),field=document.createElement('select');
+   row.append(label,field);for(const [id,name] of options)field.add(new Option(name,id));
+   kit.append(row);return field;
+  }
+  const weapon=select('武器',D.weapons.map((name,id)=>[id,name]));
+  const skill=select('技能',[[-1,'無技能'],...D.skills.map((name,id)=>[id,name])]);
+  const list=document.createElement('fieldset');kit.append(list);
+  const legend=document.createElement('legend');legend.textContent='增益（可複選）';list.append(legend);
+  function check(parent,name){const row=document.createElement('label'),box=document.createElement('input');box.type='checkbox';row.append(box,name);parent.append(row);return box;}
+  const buffs=D.buffs.map(name=>check(list,name));
+  const skip=check(kit,'通關後直接進入下一波，略過強化');
+  button('開始練習',()=>launch(+weapon.value,+skill.value,buffs.flatMap((b,i)=>b.checked?[i]:[]),skip.checked));
+  button('返回',()=>practiceSetup(city,stage));
+ });
+ button('返回關卡選擇',practiceMenu);
 }

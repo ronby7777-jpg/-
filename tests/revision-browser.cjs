@@ -51,7 +51,7 @@ async function main(){
  await test('practice selects Alishan boss without touching story save',async()=>{
  const prior=await evaluate('localStorage.getItem(checkpointKey)');await evaluate('menu()');await click('練習模式');
  assert.equal(await evaluate("document.querySelectorAll('.practice-grid>div').length"),10);
- await evaluate("document.querySelectorAll('.practice-grid>div')[5].lastChild.click();presentationSkip();panel.querySelector('button').click();bossAction(2.1);startSunClouds();");
+ await evaluate("document.querySelectorAll('.practice-grid>div')[5].lastChild.click();panel.querySelector('button').click();bossAction(2.1);startSunClouds();");
  assert.deepEqual(await evaluate('[mode,region,!!boss,shots.filter(s=>s.solar).length]'),['practice',5,true,7]);assert(await evaluate('journey.sunset.zones.length>=3'));assert.equal(await evaluate('localStorage.getItem(checkpointKey)'),prior);
  });
  await test('cars crash once and scatter apart',async()=>{
@@ -102,6 +102,11 @@ async function main(){
  const result=await evaluate("region=0;wave=0;enter();presentationSkip();state='play';player.weapon=7;player.cd=0;player.skill=-1;player.x="+(bounce?1210:640)+";player.y=400;player.face={x:1,y:0};shots=[];enemies=[];attack("+charge+");"+(bounce?"updateProjectiles(.2);":"")+"var dir= Math.sign(shots[0].vx);enemies=[{x:shots[0].x+dir*50,y:400,r:10,hp:10},{x:shots[0].x+dir*50,y:450,r:10,hp:10}];updateProjectiles(.2);updateProjectiles(.05);[enemies[0].hp,enemies[1].hp,hazards.filter(h=>h.applied).length]");
  assert.deepEqual(result,[hp,near,charge===5?1:0]);
  }
+ });
+ await test('practice loadout applies selected gear and can skip wave rewards',async()=>{
+ await evaluate("practiceSetup(0,0);[...panel.querySelectorAll('button')].find(b=>b.textContent==='自選強化').click();const kit=panel.querySelector('.practice-kit');kit.querySelectorAll('select')[0].value='7';kit.querySelectorAll('select')[1].value='10';kit.querySelectorAll('input')[0].checked=true;kit.querySelectorAll('input')[9].checked=true;kit.querySelectorAll('input')[14].checked=true;[...panel.querySelectorAll('button')].find(b=>b.textContent==='開始練習').click();");
+ assert.deepEqual(await evaluate('[state,player.weapon,player.skill,player.max,has(9)]'),['play',7,10,8,true]);
+ await evaluate('complete()');assert.deepEqual(await evaluate('[state,wave,player.weapon]'),['play',1,7]);
  });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
