@@ -21,11 +21,11 @@ function safeDrop(x,y,extra={}) {
  if(region===2){const p=platforms.filter(p=>!p.disabled).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];if(!p)return;x=p.x;y=p.y}
  foods.push({x,y,life:15,...extra});
 }
-function explodeShot(s) {
+function explodeShot(s,exclude=null) {
  if(s.exploded)return;s.exploded=true;s.life=0;
  if(s.team){if(dist(player,s)<=92)hurt(s.damage||2);warning(s.x,s.y,80,0,{applied:true});return;}
  const hit=new Set();
- for(const e of combatTargets()){const owner=targetOwner(e);if(!hit.has(owner)&&dist(e,s)<=80+(e.r||0)){hit.add(owner);damage(e,s.power||1,'area')}}
+ for(const e of combatTargets()){const owner=targetOwner(e);if(owner!==exclude&&!hit.has(owner)&&dist(e,s)<=80+(e.r||0)){hit.add(owner);damage(e,s.power||1,'area')}}
  warning(s.x,s.y,80,0,{friendly:true,applied:true});
 }
 function updateProjectiles(dt) {
@@ -52,6 +52,13 @@ function updateProjectiles(dt) {
   }else{
   const candidates=combatTargets().filter(e=>levelTarget(e)&&!s.hit.has(targetOwner(e))&&segmentDistance(e.x,e.y,ax,ay,s.x,s.y)<(s.r||5)+(e.r||14)).sort((a,b)=>Math.hypot(a.x-ax,a.y-ay)-Math.hypot(b.x-ax,b.y-ay));
   for(const e of candidates){
+   if(s.fullCharge){
+    const owner=targetOwner(e);
+    s.x=e.x;s.y=e.y;
+    for(let hit=0;hit<5&&owner.hp>0;hit++)damage(e,s.power||1,'projectile');
+    explodeShot(s,owner);
+    break;
+   }
    if(s.explosive){s.x=e.x;s.y=e.y;explodeShot(s);break}
    s.hit.add(targetOwner(e));damage(e,s.power||1,'projectile');
    if(!s.pierce){s.life=0;break}
@@ -63,7 +70,7 @@ function updateProjectiles(dt) {
    if(s.life>0&&s.bounce>0&&!wall?.heightBlocked){
     const nx=wall?.blocked?wall.normalX:boundaryX,ny=wall?.blocked?wall.normalY:boundaryY;
     if(nx||!ny)s.vx*=-1;if(ny)s.vy*=-1;s.bounce--;
-   }else s.life=0;
+   }else if(s.fullCharge&&!s.team)explodeShot(s);else s.life=0;
   }
  }
 }

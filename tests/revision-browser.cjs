@@ -97,6 +97,12 @@ async function main(){
  const a=await evaluate("region=7;wave=3;enter();presentationSkip();state='play';player.x=boss.x;player.y=boss.y;invincible=false;player.immune=0;const h=player.hp;bossAction(.05);boss.walkMode='wander';boss.walkTimer=11;boss.wanderTo={x:900,y:400};const bx=boss.x;bossAction(.1);[h-player.hp,boss.x>bx,boss.walkTimer<11]");
  assert.deepEqual(a,[2,true,true]);
  });
+ await test('only a full sling delivers five hits and one nearby blast, including after bounce',async()=>{
+ for(const [charge,bounce,hp,near] of [[4.99,false,9,10],[5,false,5,9],[5,true,5,9]]){
+ const result=await evaluate("region=0;wave=0;enter();presentationSkip();state='play';player.weapon=7;player.cd=0;player.skill=-1;player.x="+(bounce?1210:640)+";player.y=400;player.face={x:1,y:0};shots=[];enemies=[];attack("+charge+");"+(bounce?"updateProjectiles(.2);":"")+"var dir= Math.sign(shots[0].vx);enemies=[{x:shots[0].x+dir*50,y:400,r:10,hp:10},{x:shots[0].x+dir*50,y:450,r:10,hp:10}];updateProjectiles(.2);updateProjectiles(.05);[enemies[0].hp,enemies[1].hp,hazards.filter(h=>h.applied).length]");
+ assert.deepEqual(result,[hp,near,charge===5?1:0]);
+ }
+ });
  await test('browser console has no uncaught game errors',async()=>{assert.equal(report.errors.length,0,JSON.stringify(report.errors));assert.equal(report.console.length,0,JSON.stringify(report.console));return{issues:report.issues.length};});
 }
 main().catch(error=>{report.failure=error.stack;process.exitCode=1;console.error(error.stack);}).finally(async()=>{
